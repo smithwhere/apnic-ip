@@ -3,6 +3,27 @@
 [![APNIC](https://github.com/smithwhere/apnic-ip/actions/workflows/update-apnic.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-apnic.yml)
 [![国内分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-routing.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-routing.yml)
 [![增强版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml)
+[![精准版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml)
+
+## 精准版 · 仅 IPv4 与 IPv6
+
+**[订阅纯 IP 规则集](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/precise/CN.list)**　|　[IPv4 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/precise/ipv4.txt)　|　[IPv6 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/precise/ipv6.txt)　|　[覆盖统计与校验值](precise/stats.json)
+
+精准版保留综合版全部 IP，只筛选增强版额外覆盖的地址。规则集只含 `IP-CIDR` 和 `IP-CIDR6`。在 Shadowrocket 的 `[Rule]` 中，用下面一行替换原有的国内直连订阅，放在自定义例外之后、`FINAL` 之前。若同时启用增强版，筛掉的地址仍可能通过增强版匹配直连。
+
+```ini
+RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/precise/CN.list,DIRECT
+```
+
+### 如何筛选新增 IP
+
+1. 分别读取 `rules/` 和 `enhanced/` 下的 `ipv4.txt`、`ipv6.txt`，核对发布记录中的 SHA-256。按实际地址范围计算增强版减去综合版的差集。两版中相同地址即使 CIDR 写法不同，也会完整保留。
+2. 用 [DB-IP Country Lite](https://db-ip.com/db/download/ip-to-country-lite) 和 [IPLocate IP to Country](https://github.com/iplocate/ip-address-databases) 分别核对差集。仅当两库都给出明确的非 `CN` 国家或地区代码时才剔除。按中国大陆口径，`HK`、`MO`、`TW` 均计入非 `CN`。两库的具体地点可以不同，只要都明确在大陆以外。
+3. 任一库标为 `CN`、给出未知代码或没有记录时，保留相应地址。若两库只有部分范围满足排除条件，只剔除该部分。重新聚合后检查综合版 ⊆ 精准版 ⊆ 增强版。不读取任何域名规则。
+
+[统计文件](precise/stats.json) 中，`candidate_addresses` 是增强版新增地址数，`excluded_addresses` 是剔除数，`retained_extra_addresses` 是保留的新增数。其中 `retained_with_cn` 有至少一家标为 CN，`retained_uncertain` 为其余保留地址。IPv6 地址数量使用十进制字符串以保持精度。切分网段可能使 CIDR 条数增加。两库仍可能同时误判，综合版原有的误判也会保留。
+
+[IP Geolocation by DB-IP](https://db-ip.com/) · IP address data powered by [IPLocate.io](https://www.iplocate.io/) · [来源与许可](precise/NOTICE.md) · [运行记录](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml)
 
 ## 增强版 · 仅 IPv4 与 IPv6
 
@@ -86,13 +107,15 @@ rules:
 - 北京时间 12:15，原有 [APNIC 任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-apnic.yml) 更新 `apnic/`。
 - 北京时间 13:15，[分流任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-routing.yml) 读取最新已提交的 APNIC 文件，另行下载 BGP、DB-IP 和域名数据。即使 APNIC 文件没有变动，也会重新计算分流规则。DB-IP 免费库按月发布，本月版本尚不可用时尝试上月版本。
 - 北京时间 14:15，[增强版任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml) 更新 `enhanced/` 下的纯 IP 规则。若增强版地址总量超过原版的 120%，或较上一个增强版下降超过 10%，则停止当次发布，保留上一版。IPv4 和 IPv6 分开检查。
-- 三项任务均可手动运行。GitHub 调度可能有延迟，客户端也需要定期刷新订阅。计算脚本或分流工作流变更时会自动测试并生成一遍。
+- 北京时间 15:15，[精准版任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml) 读取已发布的两份双栈列表，每日重新下载两库并核对，只更新 `precise/`。如果增强版未覆盖当前综合版，或任一库下载、校验失败，保留上次结果。
+- 四项任务均可手动运行。GitHub 调度可能有延迟，客户端也需要定期刷新订阅。计算脚本或分流工作流变更时会自动测试并生成一遍。
 - 下载或校验失败时保留仓库中的上一版。原综合版若任一分类的输出条数比上一版下降超过 30%，任务会暂停本次发布，等待核查。文件无变化时跳过提交。
 
-本地复现需要 Python 3.10+、curl 和仓库里的 `apnic/CN/`。生成增强版还需要 `rules/ipv4.txt` 和 `rules/ipv6.txt`。在仓库根目录运行测试，再按需选择生成命令。
+本地复现需要 Python 3.10+、curl 和仓库里的 `apnic/CN/`。生成增强版还需要 `rules/ipv4.txt` 和 `rules/ipv6.txt`。精准版只需要 `rules/` 和 `enhanced/` 里的 IPv4、IPv6 文本和各自的 `stats.json`。在仓库根目录运行测试，再按需选择生成命令。
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 -I scripts/build_routing.py  # 原综合版
 python3 -m scripts.build_enhanced    # 增强版，仅读取 IP 数据
+python3 -m scripts.build_precise     # 精准版，核对增强版新增 IP
 ```
