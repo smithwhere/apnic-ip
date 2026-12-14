@@ -1,0 +1,19 @@
+{
+  "dbip_month": "2026-12",
+  "domain_suffixes": 107823,
+  "ipv4": {
+    "cidrs": 4066,
+    "addresses": 285194365,
+    "outside_apnic_cn": 2733440
+  },
+  "ipv6": {
+    "cidrs": 1188
+  },
+  "total_rules": 113077,
+  "sha256": {
+    "domains.txt": "7eb1c797cf6c3555aad645c2fd0f3fb6767cc1a17a299add8391ad9a6c641eb4",
+    "ipv4.txt": "0213be7f4756dfc8498af48156de469ab66dfae1f174269afdc5475b76542453",
+    "ipv6.txt": "42e5a11605654763d0e68fe5336fd1687a099f8cb34786ac78b7200644702f7b",
+    "CN.list": "c950d260bc4fe557a16b4e56907ca4ca97045ad2a22ae884afefd4d4fa0d1d0a"
+  }
+}
