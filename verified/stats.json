@@ -1,0 +1,39 @@
+{
+  "dbip_month": "2026-12",
+  "geoip": [
+    "DB-IP Country Lite",
+    "IPLocate IP to Country"
+  ],
+  "precise_sha256": {
+    "ipv4.txt": "c1ae85c811eeb35575cc1481e573a22eaab6f4ccccdea9289d192f3609120c4d",
+    "ipv6.txt": "0fb81af3691fd41e12686059154041f71070a271571a7538fbc6933f0f34967c"
+  },
+  "sha256": {
+    "ipv4.txt": "c369e2fcd72dc8c156568ff6296531369b68d7468162bfba3168a88e19b6e97b",
+    "ipv6.txt": "18b87720425ef7fcfe31a7c38edee419a9ae1bf56c2cfd7e3a942716a0f189cd",
+    "CN.list": "ef6fea34336cc9556f89b3c8a1bdbb9d3e6a23f4aca649962eb5a48e24d4e1f0"
+  },
+  "ipv4": {
+    "input_cidrs": 4199,
+    "excluded_cidrs": 28,
+    "cidrs": 4221,
+    "input_addresses": 285807752,
+    "excluded_addresses": 15940,
+    "retained_both_cn": 284848581,
+    "retained_disputed": 943231,
+    "retained_uncertain": 0,
+    "addresses": 285791812
+  },
+  "ipv6": {
+    "input_cidrs": 1522,
+    "excluded_cidrs": 4,
+    "cidrs": 1555,
+    "input_addresses": "2032918508345903821176118020407296",
+    "excluded_addresses": "4952969119854623876190306304",
+    "retained_both_cn": "2032585591931013658417417181724666",
+    "retained_disputed": "327963445770308134824648376326",
+    "retained_uncertain": "0",
+    "addresses": "2032913555376783966552241830100992"
+  },
+  "total_rules": 5776
+}
