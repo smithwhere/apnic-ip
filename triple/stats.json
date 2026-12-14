@@ -1,0 +1,47 @@
+{
+  "geoip": [
+    "DB-IP Country Lite",
+    "IPLocate IP to Country",
+    "MaxMind GeoLite2 Country"
+  ],
+  "dbip_month": "2026-12",
+  "geolite2_date": "2026-12-11",
+  "verified_sha256": {
+    "ipv4.txt": "c369e2fcd72dc8c156568ff6296531369b68d7468162bfba3168a88e19b6e97b",
+    "ipv6.txt": "18b87720425ef7fcfe31a7c38edee419a9ae1bf56c2cfd7e3a942716a0f189cd"
+  },
+  "sha256": {
+    "ipv4.txt": "724440243d9640cac4621d06423d9a0f9083c37000462a6fd251ea69492d3022",
+    "ipv6.txt": "b768c8bdee9278c33ebf7fcfccf5db77bac925dc6d0406a4c37a2163ce5db22b",
+    "CN.list": "fc806e70448df1bb01cdb593c0ecfcfff27898d7c150ef3b01345487cdec52b1"
+  },
+  "ipv4": {
+    "input_cidrs": 4221,
+    "disputed_cidrs": 492,
+    "retained_cn_cidrs": 375,
+    "retained_unknown_cidrs": 0,
+    "excluded_cidrs": 141,
+    "cidrs": 4241,
+    "input_addresses": 285791812,
+    "disputed_addresses": 943231,
+    "retained_cn": 822007,
+    "retained_unknown": 0,
+    "excluded_addresses": 121224,
+    "addresses": 285670588
+  },
+  "ipv6": {
+    "input_cidrs": 1555,
+    "disputed_cidrs": 410,
+    "retained_cn_cidrs": 217,
+    "retained_unknown_cidrs": 13,
+    "excluded_cidrs": 180,
+    "cidrs": 1751,
+    "input_addresses": "2032913555376783966552241830100992",
+    "disputed_addresses": "327963445770308134824648376326",
+    "retained_cn": "86416440178506149609701638144",
+    "retained_unknown": "348170636049013202315378688",
+    "excluded_addresses": "241198834955752972012631359494",
+    "addresses": "2032672356541828213580229198741498"
+  },
+  "total_rules": 5992
+}
