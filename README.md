@@ -2,10 +2,36 @@
 
 [![APNIC](https://github.com/smithwhere/apnic-ip/actions/workflows/update-apnic.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-apnic.yml)
 [![国内分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-routing.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-routing.yml)
+[![增强版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml)
+
+## 增强版 · 仅 IPv4 与 IPv6
+
+**[订阅纯 IP 规则集](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.list)**　|　[IPv4 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/ipv4.txt)　|　[IPv6 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/ipv6.txt)　|　[覆盖统计与校验值](enhanced/stats.json)
+
+增强版只含 `IP-CIDR` 和 `IP-CIDR6`。在 Shadowrocket 已有的 `[Rule]` 中加入下面这一行，放在自定义例外之后、`FINAL` 之前。只需要 IP 规则时，请用它替换原综合版的订阅行，避免旧订阅继续匹配域名。
+
+```ini
+RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.list,DIRECT
+```
+
+两份纯文本文件均为每行一个 CIDR。Mihomo 可使用下方原版示例的 `classical` 和 `text` 格式，将订阅地址改为增强版地址，同时使用独立的缓存路径。
+
+### 如何补充网段
+
+1. 读取原综合版已发布的 IPv4 和 IPv6 文件，保留其中的每个地址。增强版不读取域名列表。
+2. 加入 [Misaka chnroutes2](https://github.com/misakaio/chnroutes2) 的 IPv4、[ChanthMiao China-IPv6-List](https://github.com/ChanthMiao/China-IPv6-List) 的 IPv6，以及 [gaoyifan 中国大陆 BGP 列表](https://github.com/gaoyifan/china-operator-ip/tree/ip-lists) 的双栈网段。
+3. 补充 [IPtoASN](https://iptoasn.com/) 标为 CN 且 ASN 非零的区间。仅纳入其中与 APNIC CN 或 [DB-IP Country Lite](https://db-ip.com/db/download/ip-to-country-lite) 的 CN 范围重叠的地址。
+4. IPv4 和 IPv6 分别精确合并，保留区间之间的空隙。发布前核对覆盖关系，确认当次使用的原版 IP 全部保留。统计中的 IPv4 新增地址按上述加入顺序去重，多个来源共同收录时只计入第一个来源。
+
+增强版优先减少漏匹配。某些跨境运营商、海外机房或任播节点也可能被划入直连。地址覆盖量比网段条数更适合比较不同版本，但不能代表实际地理定位准确率。
+
+[IP Geolocation by DB-IP](https://db-ip.com/) · [增强版数据来源和许可](enhanced/NOTICE.md) · [增强版运行记录](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml)
+
+## 原综合版 · 域名与 IP
 
 **[国内直连规则集 CN.list](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/CN.list)** 同时包含域名后缀、IPv4 和 IPv6 网段。匹配后使用的策略由客户端指定。未匹配的请求继续执行客户端的其他规则。
 
-## 使用分流规则
+### 使用原综合版
 
 在支持远程规则集的 Shadowrocket 配置中，将下列一行加入已有的 `[Rule]` 段，放在需要优先保留的例外规则之后、`FINAL` 之前。
 
@@ -38,7 +64,7 @@ rules:
 | IPv6 网段 | [ipv6.txt](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/ipv6.txt) | 每行一个 CIDR |
 | 规则统计 | [stats.json](rules/stats.json) | 各类数量、DB-IP 版本及四份文件的 SHA-256 |
 
-## 分流依据
+### 原综合版分流依据
 
 1. **域名优先。** 读取 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的 `accelerated-domains.china.conf`。仅保留有效条目，去掉重复和被上级后缀覆盖的子域名。只接受 `.cn`、`.中国` 和 `.中國` 作为整顶级域名规则，避免把所有 `.top`、`.wang` 站点划入直连。域名独立匹配，不把共享 CDN 的解析地址批量加入 IP 列表。
 2. **IP 按地址范围交叉核对。** 先以 [china-operator-ip 的中国大陆 BGP 前缀](https://github.com/gaoyifan/china-operator-ip/tree/ip-lists) 为范围，再保留已在本仓库 APNIC CN 文件中登记、或被 [DB-IP Country Lite](https://db-ip.com/db/download/ip-to-country-lite) 定位为 CN 的地址。分别计算 IPv4 和 IPv6 的精确交集，合并相邻范围后转为 CIDR。仅部分相交时不会扩大到整个网段。
@@ -59,12 +85,14 @@ rules:
 
 - 北京时间 12:15，原有 [APNIC 任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-apnic.yml) 更新 `apnic/`。
 - 北京时间 13:15，[分流任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-routing.yml) 读取最新已提交的 APNIC 文件，另行下载 BGP、DB-IP 和域名数据。即使 APNIC 文件没有变动，也会重新计算分流规则。DB-IP 免费库按月发布，本月版本尚不可用时尝试上月版本。
-- 两项任务均可手动运行。GitHub 调度可能有延迟，客户端也需要定期刷新订阅。计算脚本或分流工作流变更时会自动测试并生成一遍。
-- 下载或校验失败时保留仓库中的上一版。若任一分类的输出条数比上一版下降超过 30%，任务会暂停本次发布，等待核查。文件无变化时跳过提交。
+- 北京时间 14:15，[增强版任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-enhanced.yml) 更新 `enhanced/` 下的纯 IP 规则。若增强版地址总量超过原版的 120%，或较上一个增强版下降超过 10%，则停止当次发布，保留上一版。IPv4 和 IPv6 分开检查。
+- 三项任务均可手动运行。GitHub 调度可能有延迟，客户端也需要定期刷新订阅。计算脚本或分流工作流变更时会自动测试并生成一遍。
+- 下载或校验失败时保留仓库中的上一版。原综合版若任一分类的输出条数比上一版下降超过 30%，任务会暂停本次发布，等待核查。文件无变化时跳过提交。
 
-本地复现需要 Python 3.10+、curl 和仓库里的 `apnic/CN/`。在仓库根目录执行下面两条命令。
+本地复现需要 Python 3.10+、curl 和仓库里的 `apnic/CN/`。生成增强版还需要 `rules/ipv4.txt` 和 `rules/ipv6.txt`。在仓库根目录运行测试，再按需选择生成命令。
 
 ```sh
 python3 -m unittest discover -s tests -v
-python3 -I scripts/build_routing.py
+python3 -I scripts/build_routing.py  # 原综合版
+python3 -m scripts.build_enhanced    # 增强版，仅读取 IP 数据
 ```
