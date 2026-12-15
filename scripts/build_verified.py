@@ -14,6 +14,17 @@ from .build_precise import (
 from .build_routing import FAMILIES, ROOT, Span, cidrs, download, get_geo, intersect, merge
 
 
+def database_sha256(tmp: Path) -> dict[str, str]:
+    return {name: hashlib.sha256((tmp / name).read_bytes()).hexdigest()
+            for name in ('dbip.csv.gz', 'iplocate.zip')}
+
+
+def dispute_sha256(v: int, spans: list[Span]) -> str:
+    """Hash the address set, independent of ordering, overlap or splitting."""
+    data = f'disputes-v1:ipv{v}\n' + ''.join(f'{lo}-{hi}\n' for lo, hi in merge(spans))
+    return hashlib.sha256(data.encode('ascii')).hexdigest()
+
+
 def screen(v: int, source: list[Span], a: Votes, b: Votes) -> tuple[list[str], dict]:
     """Use sorted inclusive ranges. Only two explicit non-CN votes permit removal."""
     excluded = intersect(a.outside, b.outside)
@@ -42,6 +53,7 @@ def screen(v: int, source: list[Span], a: Votes, b: Votes) -> tuple[list[str], d
         'input_cidrs': len(cidrs(source, v)),
         'excluded_cidrs': len(cidrs(excluded, v)),
         'cidrs': len(networks),
+        'disputed_sha256': dispute_sha256(v, disputed),
         # Keep IPv6 quantities exact even when parsed by JavaScript.
         **{key: count if v == 4 else str(count) for key, count in counts.items()},
     }
@@ -51,11 +63,12 @@ def screen(v: int, source: list[Span], a: Votes, b: Votes) -> tuple[list[str], d
 def build(root: Path, tmp: Path, month: str) -> dict:
     # Always start over from the entire current precise list, never yesterday's output.
     source = {v: read_input(root, 'precise', v) for v in FAMILIES}
+    databases = database_sha256(tmp)
     dbip = classify(dbip_rows(tmp / 'dbip.csv.gz'), source, 'DB-IP')
     iplocate = classify(iplocate_rows(tmp / 'iplocate.zip'), source, 'IPLocate')
 
     stats = {'dbip_month': month, 'geoip': ['DB-IP Country Lite', 'IPLocate IP to Country'],
-             'precise_sha256': {}, 'sha256': {}}
+             'database_sha256': databases, 'precise_sha256': {}, 'sha256': {}}
     files = {}
     combined = []
     for v in FAMILIES:
