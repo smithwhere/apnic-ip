@@ -80,6 +80,7 @@ def generate(stage, tmp):
     import maxminddb
 
     month, week = snapshot(tmp)
+    claims = cloud.claims(tmp)
     print('1/8 APNIC', apnic.build(stage, tmp / 'delegated'))
     for i, builder in enumerate((routing, enhanced, precise, verified), 2):
         print(f'{i}/8 {builder.__name__}', flush=True)
@@ -92,12 +93,13 @@ def generate(stage, tmp):
         reviewed.build(stage, tmp, info, geo)
         print('8/8 measured', flush=True)
         observations, meta = atlas.collect(tmp)
-        measured.build(stage, tmp, info, geo, observations, meta, week)
+        measured.build(stage, tmp, info, geo, observations, meta, week, claims=claims)
 
 
 def release(root):
     with tempfile.TemporaryDirectory() as t:
-        tmp, stage = Path(t), Path(t) / 'stage'
+        tmp, stage = Path(t) / 'inputs', Path(t) / 'stage'
+        tmp.mkdir()
         # The original safeguards compare with the last published rules and enhanced files.
         for name in ('rules', 'enhanced'):
             (stage / name).mkdir(parents=True)

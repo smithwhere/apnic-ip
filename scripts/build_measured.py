@@ -205,10 +205,11 @@ def assess(scope, base, registered, routes, claims, samples, dbs):
     return merge(by_action['remove']), merge(by_action['add']), counts, audit, evidence
 
 
-def build(root: Path, tmp: Path, info, geo, samples, meta, week):
+def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None):
     base, v6, pending, source = baseline(root)
     registered = merge(read_networks(root / 'apnic/CN/ipv4.txt', 4)[4])
-    claims = cloud.claims(tmp)
+    if claims is None:
+        claims = cloud.claims(tmp)
     scope = candidates(base, pending, registered, claims, samples)
     routes = visible(tmp / 'ris4.gz', scope)
     dbs = locations(tmp, info, geo, scope)
