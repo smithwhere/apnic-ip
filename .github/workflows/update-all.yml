@@ -1,0 +1,57 @@
+name: Update all eight IP lists
+
+on:
+  push:
+    branches: [validation/measured-routing]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check baseline and cloud coverage
+        run: |
+          python3 -m unittest discover -s tests
+          python3 - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from scripts import cloud
+          from scripts.build_routing import read_networks, merge, intersect
+          from scripts.build_precise import subtract
+          from scripts.build_enhanced import size
+          base = merge(read_networks(Path('reviewed/ipv4.txt'), 4)[4])
+          with tempfile.TemporaryDirectory() as t:
+              tmp = Path(t)
+              try:
+                  print('Azure week', cloud.extra(tmp))
+              finally:
+                  for k, path in sorted((p.name, p) for p in tmp.iterdir()):
+                      print(k, path.stat().st_size)
+                      inp = cloud.azure(path) if k == 'azure.json' else cloud.geofeed(path, cloud.FEEDS[k][1])
+                      cn, other = [], []
+                      for n, cc in inp:
+                          if cc != '?':
+                              (cn if cc == 'CN' else other).append((int(n[0]), int(n[-1])))
+                      print('CN gaps', size(subtract(merge(cn),base)), 'non-CN hits', size(intersect(merge(other),base)))
+          PY
+      - name: Check current public multi-site data
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import tempfile, ipaddress, csv
+          from pathlib import Path
+          from scripts import atlas
+          with tempfile.TemporaryDirectory() as folder:
+              observations, info = atlas.collect(Path(folder))
+              print(info)
+              with open('reviewed/audit.tsv') as f:
+                  pending = {int(a) for row in csv.DictReader(f, delimiter='\t') if row['decision'] in ('keep','defer') for a in ipaddress.ip_network(row['cidr'])}
+              seen = pending.intersection(observations)
+              print('pending observed', len(seen), 'from multiple networks',sum(len({m.site.asn for m in observations[i]})>=2 for i in seen))
+          PY
