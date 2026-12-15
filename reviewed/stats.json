@@ -1,0 +1,54 @@
+{
+  "triple_sha256": {
+    "ipv4.txt": "724440243d9640cac4621d06423d9a0f9083c37000462a6fd251ea69492d3022",
+    "ipv6.txt": "b768c8bdee9278c33ebf7fcfccf5db77bac925dc6d0406a4c37a2163ce5db22b"
+  },
+  "geoip": [
+    "IPinfo Lite",
+    "ip2region",
+    "DB-IP Country Lite",
+    "IPLocate",
+    "MaxMind GeoLite2 Country"
+  ],
+  "dbip_month": "2026-12",
+  "database_dates": {
+    "ipinfo": "2026-12-14",
+    "geolite2": "2026-12-11"
+  },
+  "candidate_sha256": {
+    "suspected_outside": "4c0b158da22b677fe90de6ef6c18ea44cdbe2c7b4703a95c0e5585c337a153ae",
+    "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"
+  },
+  "ipv4": {
+    "input_addresses": 285670588,
+    "suspected_outside": 30128,
+    "removed": 5124,
+    "kept": 25004,
+    "missing": 1630,
+    "added": 1614,
+    "deferred": 16,
+    "addresses": 285667078,
+    "cidrs": 4277,
+    "reasons": {
+      "same_non_cn_region": 5124,
+      "no_third_match": 7365,
+      "external_disagreement": 17639,
+      "operator_and_cn_majority": 1614,
+      "insufficient_cn": 16
+    }
+  },
+  "ipv6": {
+    "source": "triple/ipv6.txt",
+    "addresses": "2032672356541828213580229198741498",
+    "cidrs": 1751
+  },
+  "total_rules": 6028,
+  "sha256": {
+    "ipv4.txt": "9f90d9b52ae41c7639b630a5795c25b049746b5482e755014fb1e53043ef4c13",
+    "ipv6.txt": "b768c8bdee9278c33ebf7fcfccf5db77bac925dc6d0406a4c37a2163ce5db22b",
+    "CN.list": "6394ee1119d58c458512ffd900bdf9fa3fba66d6bdb363f438d412f20d672bcf",
+    "removed.txt": "45e73a3c07632d6e2c1a3af7b6dd04018907484538a582d22e3ecf8bba79bae8",
+    "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
+    "audit.tsv": "47b383a14f9d5da7f35780cd2ca2aca99cea1b1609250eb8b7e0408f0eb5370c"
+  }
+}
