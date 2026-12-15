@@ -127,7 +127,7 @@ def history(folder, places, now, seen):
     return retained
 
 
-def collect(tmp: Path, now=None, previous=None):
+def collect(tmp: Path, now=None, previous=None, *, priority=()):
     now = now or int(time.time())
     date, places = probes(tmp, now)
     seen = defaultdict(dict)
@@ -149,13 +149,44 @@ def collect(tmp: Path, now=None, previous=None):
         counts[str(msm)] = total
         del rows
     guard_counts('Atlas 有效探针', len(used), 500)
+    # Extra non-overlapping window for the selected /32s only. A fresh result
+    # always wins for the same address and probe. Repetition is not a new site.
     retained = history(previous, places, now, seen)
+    extra = {}
+    if priority:
+        focus = {str(ip.IPv4Address(a)) for lo, hi in priority for a in range(lo, hi + 1)}
+        earlier = tmp / 'earlier'
+        earlier.mkdir()
+        then = end - 6 * 3600
+        additional = defaultdict(dict)
+        for msm in TOPOLOGY:
+            rows = records(earlier, msm, then)
+            valid = 0
+            for row in rows:
+                if not then-1800 <= row.get('timestamp', 0) < then:
+                    continue
+                for addr, sample in replies(row, places, now, msm):
+                    valid += 1
+                    if addr not in focus:
+                        continue
+                    present = seen[addr].get(sample.probe)
+                    if not present or present.ts < sample.ts:
+                        best = additional[addr].get(sample.probe)
+                        if not best or sample.ms < best.ms:
+                            additional[addr][sample.probe] = sample
+            guard_counts('Atlas 重点窗口 ' + str(msm), valid, 5000)
+            del rows
+        extra = {'priority_window_utc': [then-1800, then],
+                 'priority_supplemental_samples': sum(len(x) for x in additional.values())}
+        for addr, values in additional.items():
+            retained -= len(values.keys() & seen[addr].keys())
+            seen[addr].update(values)
     public = {}
     for address, samples in seen.items():
         a = ip.IPv4Address(address)
         if a.is_global and not a.is_multicast:
             public[int(a)] = list(samples.values())
-    return public, {'probe_archive': date, 'window_utc': [end-1800, end], 'probes': len(used),
+    return public, {'probe_archive': date, 'window_utc': [end-1800, end], 'probes': len(used), **extra,
                     'reused_samples': retained, 'public_ips': len(public),
                     'repeated_hops_by_measurement': counts}
 

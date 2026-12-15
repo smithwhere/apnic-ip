@@ -27,6 +27,8 @@ RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/measured/CN.
 
 每次从同批生成的五库复核版重新计算。复核名单内仍有争议的 IPv4、暂缓补入的地址以及厂商和实测新发现的差异。另查 APNIC 登记为 CN 但遗漏的网段，要求五库全票判为大陆、至少 100 个 RIPE RIS 对等节点可见，且没有相反证据。使用云厂商官方 Geofeed、区域地址清单、RIPE RIS 非默认路由和 RIPE Atlas 公开实测。测量结论只用于实际回包的单个 IP，观测记录最长使用 72 小时。厂商或测量证据冲突时保留原判。任播、跨境出口和短期路由变化仍可能造成误差。IPv6 与五库复核版逐字节一致。
 
+[重点复核结果](measured/recheck.tsv)覆盖 2026 年 12 月 15 日标记的 47,232 个争议地址。每日追加检查运营商 Geofeed 和相隔 6 小时的第二批公开测量。候选记录只指定复核范围，最终是否直连以当天证据为准。
+
 [剔除](measured/removed.txt) · [补入](measured/added.txt) · [逐段判定](measured/audit.tsv) · [实测明细](measured/observations.tsv) · [数据来源与判定条件](measured/NOTICE.md) · [运行记录](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml)
 
 IP address data powered by [IPinfo](https://ipinfo.io/) and [IPLocate.io](https://www.iplocate.io/) · [ip2region](https://github.com/lionsoul2014/ip2region) · [IP Geolocation by DB-IP](https://db-ip.com/) · GeoLite Data by [MaxMind](https://www.maxmind.com/) · [RIPE Atlas](https://atlas.ripe.net/)

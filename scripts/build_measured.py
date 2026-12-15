@@ -86,7 +86,8 @@ def choose(inside, providers, votes, signal, routed, registered=False, widesprea
         if cn >= 3 and 'CN' in votes[:2]:
             if signal == 'mainland':
                 return 'add', 'measured_mainland'
-            if cc == 'CN':
+            if cc == 'CN' and (any(name != 'rir' for name, _ in providers)
+                               or (registered and widespread and cn >= 4)):
                 return 'add', 'provider_mainland'
         if registered and cn == 5 and widespread:
             return 'add', 'unanimous_registered_routed'
@@ -111,7 +112,7 @@ def constraints(samples):
     return result
 
 
-def candidates(base, pending, registered, claims, samples, widespread=()):
+def candidates(base, pending, registered, claims, samples, widespread=(), priority=()):
     mainland = merge([r for (_, cc), spans in claims.items() if cc == 'CN' for r in spans])
     overseas = merge([r for (_, cc), spans in claims.items() if cc not in ('CN', '?') for r in spans])
     official = merge(intersect(base, overseas) + subtract(mainland, base))
@@ -132,7 +133,7 @@ def candidates(base, pending, registered, claims, samples, widespread=()):
                 signal = constraints(samples[a])
                 if signal == 'mainland' or (signal == 'compatible' and intersect([(a, a)], registered)):
                     new.append((a, a))
-    scope = merge(pending + official + new + list(widespread))
+    scope = merge(pending + official + new + list(widespread) + list(priority))
     if size(scope) > size(base) // 100:
         raise ValueError('实测复核范围超过五库复核版 IPv4 的 1%')
     return scope
@@ -214,13 +215,13 @@ def assess(scope, base, registered, routes, claims, samples, dbs, widespread=())
     return merge(by_action['remove']), merge(by_action['add']), counts, audit, evidence
 
 
-def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None):
+def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None, priority=()):
     base, v6, pending, source = baseline(root)
     registered = merge(read_networks(root / 'apnic/CN/ipv4.txt', 4)[4])
     if claims is None:
         claims = cloud.claims(tmp)
     widespread = visible(tmp / 'ris4.gz', subtract(registered, base), min_peers=100)
-    scope = candidates(base, pending, registered, claims, samples, widespread)
+    scope = candidates(base, pending, registered, claims, samples, widespread, priority)
     routes = visible(tmp / 'ris4.gz', scope)
     dbs = locations(tmp, info, geo, scope)
     removed, added, counts, audit, evidence = assess(
@@ -244,6 +245,8 @@ def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None)
     inputs = ['ipinfo.mmdb', 'r2.txt', 'country.mmdb', 'dbip.csv.gz', 'iplocate.zip',
               'ris4.gz', 'aws.csv', 'hw.csv', 'zen.csv', 'cf.json', *cloud.FEEDS, 'azure.json',
               'probes.bz2', *(f'atlas-{m}.json' for m in atlas.TOPOLOGY)]
+    if priority:
+        inputs.extend(f'earlier/atlas-{m}.json' for m in atlas.TOPOLOGY)
     stats = {'reviewed_sha256': source['sha256'], 'azure_week': week, 'atlas': meta,
              'input_sha256': {'apnic/CN/ipv4.txt': digest(root / 'apnic/CN/ipv4.txt'),
                               **{key: digest(tmp / key) for key in inputs}},

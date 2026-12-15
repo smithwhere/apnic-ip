@@ -10,7 +10,7 @@ from pathlib import Path
 from . import build_apnic as apnic, build_routing as routing, build_enhanced as enhanced
 from . import build_precise as precise, build_verified as verified, build_triple as triple
 from . import build_reviewed as reviewed, build_measured as measured
-from . import cloud, atlas
+from . import cloud, atlas, recheck
 from .build_routing import ROOT, download
 
 EDITIONS = ('rules', 'enhanced', 'precise', 'verified', 'triple', 'reviewed', 'measured')
@@ -22,7 +22,7 @@ def contents(name):
     if name == 'rules':
         return DATA + ('domains.txt',)
     if name in ('reviewed', 'measured'):
-        return DATA + AUDIT + (('observations.tsv',) if name == 'measured' else ())
+        return DATA + AUDIT + (('observations.tsv', 'recheck.tsv') if name == 'measured' else ())
     return DATA
 
 
@@ -92,8 +92,13 @@ def generate(stage, tmp):
         print('7/8 reviewed', flush=True)
         reviewed.build(stage, tmp, info, geo)
         print('8/8 measured', flush=True)
-        observations, meta = atlas.collect(tmp, previous=stage / 'measured')
-        measured.build(stage, tmp, info, geo, observations, meta, week, claims=claims)
+        groups = recheck.targets()
+        priority = recheck.scope(groups)
+        extra, generated = recheck.feeds(tmp, priority)
+        claims.update(extra)
+        observations, meta = atlas.collect(tmp, previous=stage / 'measured', priority=priority)
+        measured.build(stage, tmp, info, geo, observations, meta, week, claims=claims, priority=priority)
+        recheck.finalize(stage / 'measured', tmp, groups, generated)
 
 
 def release(root):
@@ -132,6 +137,10 @@ def summary(root):
               f"五库保留或暂缓的 {v['from_reviewed_pending']:,} 个地址中，"
               f"{v['pending_observed']:,} 个有回包记录，{v['pending_multisite']:,} 个有独立多地记录。",
               '', '[判定与来源](https://github.com/smithwhere/apnic-ip/blob/main/measured/NOTICE.md)']
+    for tag, label in [('suspect', '原疑似误收'), ('gap', '原疑似漏收'), ('hop', '原实测异常')]:
+        c = stats['priority']['cohorts'][tag]
+        lines.append(f"- {label} {c['total']:,} 个，现收录 {c['included']:,} 个，"
+                     f"未收录 {c['excluded']:,} 个，观测覆盖 {c['observed']:,} 个。")
     print(json.dumps(stats, indent=2))
     if path := os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(path, 'a', encoding='utf-8') as out:

@@ -69,7 +69,9 @@ class CombinedTests(unittest.TestCase):
             (folder / 'stats.json').write_text(json.dumps({'total_rules': len(lines), 'sha256': hashes}))
 
     def test_atomic_rollback_and_exact_allowlist(self):
-        self.assertEqual(len(set(all_lists.files())), 40)
+        self.assertEqual(len(set(all_lists.files())), 41)
+        self.assertIn(Path('measured/recheck.tsv'), set(all_lists.files()))
+        self.assertNotIn(Path('measured/priority.tsv'), set(all_lists.files()))
         self.assertEqual(len(all_lists.EDITIONS), 7)
         for path in all_lists.files():
             out = self.root / path
