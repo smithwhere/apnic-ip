@@ -99,31 +99,36 @@ def replies(row, places, now, msm):
                 yield addr, Sample(places[probe], probe, msm, ts, sorted(rtts)[1])
 
 
-def history(folder, places, now, seen):
-    """Carry forward only recent, still verifiable samples, never earlier decisions."""
+def history_rows(folder):
+    """Read the checksum-verified ledger; callers must validate sample eligibility."""
     if not folder or not (folder / 'stats.json').exists():
-        return 0
+        return
     path = folder / 'observations.tsv'
     expected = json.loads((folder / 'stats.json').read_bytes())['sha256'][path.name]
     if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
         raise ValueError('历史观测记录 SHA-256 校验失败')
-    retained = 0
     with path.open(encoding='ascii') as data:
-        for row in csv.DictReader(data, delimiter='\t'):
-            probe, ts = int(row['probe']), int(row['unix_time'])
-            site = places.get(probe)
-            if (not site or not 0 <= now - ts <= MAX_AGE or site.asn != int(row['asn'])
-                    or site.cc != row['probe_cc']):
-                continue
-            sample = Sample(site, probe, int(row['measurement']), ts, float(row['rtt_ms']))
-            if (sample.msm not in TOPOLOGY or not 0 < sample.ms < 1000
-                    or side(sample) != row['constraint']):
-                continue
-            key = str(ip.IPv4Address(row['ip']))
-            # Today's observation of the same address and probe supersedes the old one.
-            if probe not in seen[key]:
-                seen[key][probe] = sample
-                retained += 1
+        yield from csv.DictReader(data, delimiter='\t')
+
+
+def history(folder, places, now, seen):
+    """Carry forward only recent, still verifiable samples, never earlier decisions."""
+    retained = 0
+    for row in history_rows(folder):
+        probe, ts = int(row['probe']), int(row['unix_time'])
+        site = places.get(probe)
+        if (not site or not 0 <= now - ts <= MAX_AGE or site.asn != int(row['asn'])
+                or site.cc != row['probe_cc']):
+            continue
+        sample = Sample(site, probe, int(row['measurement']), ts, float(row['rtt_ms']))
+        if (sample.msm not in TOPOLOGY or not 0 < sample.ms < 1000
+                or side(sample) != row['constraint']):
+            continue
+        key = str(ip.IPv4Address(row['ip']))
+        # Today's observation of the same address and probe supersedes the old one.
+        if probe not in seen[key]:
+            seen[key][probe] = sample
+            retained += 1
     return retained
 
 

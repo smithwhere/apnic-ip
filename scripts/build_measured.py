@@ -112,7 +112,7 @@ def constraints(samples):
     return result
 
 
-def candidates(base, pending, registered, claims, samples, widespread=(), priority=()):
+def candidates(base, pending, registered, claims, samples, widespread=(), priority=(), *, tracked=()):
     mainland = merge([r for (_, cc), spans in claims.items() if cc == 'CN' for r in spans])
     overseas = merge([r for (_, cc), spans in claims.items() if cc not in ('CN', '?') for r in spans])
     official = merge(intersect(base, overseas) + subtract(mainland, base))
@@ -133,7 +133,7 @@ def candidates(base, pending, registered, claims, samples, widespread=(), priori
                 signal = constraints(samples[a])
                 if signal == 'mainland' or (signal == 'compatible' and intersect([(a, a)], registered)):
                     new.append((a, a))
-    scope = merge(pending + official + new + list(widespread) + list(priority))
+    scope = merge(pending + official + new + list(widespread) + list(priority) + list(tracked))
     if size(scope) > size(base) // 100:
         raise ValueError('实测复核范围超过五库复核版 IPv4 的 1%')
     return scope
@@ -221,7 +221,12 @@ def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None,
     if claims is None:
         claims = cloud.claims(tmp)
     widespread = visible(tmp / 'ris4.gz', subtract(registered, base), min_peers=100)
-    scope = candidates(base, pending, registered, claims, samples, widespread, priority)
+    # Track evidence, not decisions: collect() has already revalidated samples.
+    # A changed verdict must not erase still-live historical observations.
+    previous = {int(ip.IPv4Address(row['ip'])) for row in atlas.history_rows(root / 'measured')}
+    tracked = [(a, a) for a in previous if samples.get(a)]
+    scope = candidates(base, pending, registered, claims, samples, widespread, priority,
+                       tracked=tracked)
     routes = visible(tmp / 'ris4.gz', scope)
     dbs = locations(tmp, info, geo, scope)
     removed, added, counts, audit, evidence = assess(
