@@ -4,6 +4,10 @@
     "DB-IP Country Lite",
     "IPLocate IP to Country"
   ],
+  "database_sha256": {
+    "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
+    "iplocate.zip": "62b22fb51992ca5a0114ca702b3b9e36c818a94b4d99e8fadfab869cb3f68ba4"
+  },
   "precise_sha256": {
     "ipv4.txt": "c1ae85c811eeb35575cc1481e573a22eaab6f4ccccdea9289d192f3609120c4d",
     "ipv6.txt": "0fb81af3691fd41e12686059154041f71070a271571a7538fbc6933f0f34967c"
@@ -17,6 +21,7 @@
     "input_cidrs": 4199,
     "excluded_cidrs": 28,
     "cidrs": 4221,
+    "disputed_sha256": "1f8bde99f4e5a4670a9c417394803b01a6b23b56380d5ca41a1787001dfce79d",
     "input_addresses": 285807752,
     "excluded_addresses": 15940,
     "retained_both_cn": 284848581,
@@ -28,6 +33,7 @@
     "input_cidrs": 1522,
     "excluded_cidrs": 4,
     "cidrs": 1555,
+    "disputed_sha256": "ed6b594083c321fce627c9dae90ae0d85742a0f2a9c404695864385fb2a581e2",
     "input_addresses": "2032918508345903821176118020407296",
     "excluded_addresses": "4952969119854623876190306304",
     "retained_both_cn": "2032585591931013658417417181724666",
