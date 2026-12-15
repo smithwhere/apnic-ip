@@ -254,6 +254,9 @@ def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None,
               'probes.bz2', *(f'atlas-{m}.json' for m in atlas.TOPOLOGY)]
     if priority:
         inputs.extend(f'earlier/atlas-{m}.json' for m in atlas.TOPOLOGY)
+    # Keep hashes of the unmodified source responses alongside a reassembled window.
+    for window in (tmp, tmp / 'earlier'):
+        inputs.extend(p.relative_to(tmp).as_posix() for p in sorted(window.glob('atlas-*-part*.json')))
     stats = {'reviewed_sha256': source['sha256'], 'azure_week': week, 'atlas': meta,
              'input_sha256': {'apnic/CN/ipv4.txt': digest(root / 'apnic/CN/ipv4.txt'),
                               **{key: digest(tmp / key) for key in inputs}},

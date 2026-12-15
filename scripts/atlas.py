@@ -22,6 +22,7 @@ ARCHIVE = 'https://ftp.ripe.net/ripe/atlas/probes/archive/'
 # Built-in multi-target IPv4 measurements. Both sample Internet topology every 15 min.
 TOPOLOGY = (5051, 5151)
 MAX_AGE = 72 * 3600
+MAX_WINDOW_BYTES = 384 * 1024**2
 
 
 class Site(NamedTuple):
@@ -65,17 +66,48 @@ def probes(tmp: Path, now: int):
     return day.isoformat(), places
 
 
+def fetch_window(path: Path, msm: int, start: int, stop: int):
+    url = f'{API}{msm}/results/?start={start}&stop={stop}&format=json'
+    subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--compressed',
+                    '--proto', '=https', '--retry', '2', '--retry-max-time', '90', '--max-time', '140',
+                    '--connect-timeout', '15', '--max-filesize', str(MAX_WINDOW_BYTES),
+                    '--output', str(path), url], check=True)
+    if path.stat().st_size > MAX_WINDOW_BYTES:
+        raise ValueError('Atlas 时间窗口数据量异常')
+    rows = json.loads(path.read_bytes())
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ValueError('Atlas 时间窗口响应格式异常')
+    return rows
+
+
 def records(tmp: Path, msm: int, now: int):
     path = tmp / f'atlas-{msm}.json'
-    # Fixed sample windows, leaving at least 15 minutes for late reporting.
-    url = f'{API}{msm}/results/?start={now-1800}&stop={now}&format=json'
-    subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--compressed',
-                    '--proto', '=https', '--retry', '2', '--max-time', '140',
-                    '--connect-timeout', '15', '--max-filesize', str(384 * 1024**2),
-                    '--output', str(path), url], check=True)
-    rows = json.loads(path.read_bytes())
-    if not isinstance(rows, list):
-        raise ValueError('Atlas 时间窗口响应格式异常')
+    start = now - 1800
+    try:
+        return fetch_window(path, msm, start, now)
+    except subprocess.CalledProcessError as error:
+        # Partial transfer, timeout, empty reply, receive or HTTP/2 stream failure.
+        # Do not retry permanent HTTP errors or local write/size failures.
+        if error.returncode not in (18, 28, 52, 56, 92):
+            raise
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        pass
+    path.unlink(missing_ok=True)
+    print(f'Atlas {msm} 下载中断，按 10 分钟分段重取同一窗口', flush=True)
+    rows, total = [], 0
+    for i, lo in enumerate(range(start, now, 600)):
+        part = tmp / f'atlas-{msm}-part{i}.json'
+        chunk = fetch_window(part, msm, lo, lo + 600)
+        total += part.stat().st_size
+        if total > MAX_WINDOW_BYTES:
+            raise ValueError('Atlas 分段总数据量异常')
+        # A server may include the stop instant in both adjacent responses.
+        valid = [r for r in chunk if type(r.get('timestamp')) is int and lo <= r['timestamp'] < lo + 600
+                 and r.get('msm_id') == msm and r.get('af') == 4 and r.get('type') == 'traceroute']
+        if not valid:
+            raise ValueError(f'Atlas {msm} 分段缺少有效记录')
+        rows.extend(valid)
+    path.write_bytes(json.dumps(rows, separators=(',', ':'), ensure_ascii=False).encode('utf-8'))
     return rows
 
 

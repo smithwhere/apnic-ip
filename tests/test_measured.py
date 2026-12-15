@@ -1,10 +1,12 @@
 import gzip
 import ipaddress as ip
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from scripts import atlas, cloud, build_measured as m, build_precise as precise
 from scripts.build_reviewed import Locations, digest
@@ -19,6 +21,48 @@ INLAND = [sample(33, 111, 'CN', 1, 12, 1), sample(33, 112, 'CN', 2, 13, 1)]
 
 
 class ObservationTests(unittest.TestCase):
+    def test_truncated_window_is_replaced_in_full_without_duplicate_boundaries(self):
+        for mode in ('curl18', 'truncated_json'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as folder:
+                tmp = Path(folder)
+                requests = []
+                def get(cmd, check):
+                    params = parse_qs(urlsplit(cmd[-1]).query)
+                    lo, hi = [int(params[k][0]) for k in ('start', 'stop')]
+                    requests.append((lo, hi))
+                    path = Path(cmd[cmd.index('--output') + 1])
+                    if len(requests) == 1:
+                        path.write_bytes(b'[{"timestamp":')
+                        if mode == 'curl18':
+                            raise subprocess.CalledProcessError(18, cmd)
+                        return
+                    rows = [dict(timestamp=t, msm_id=5051, af=4, type='traceroute')
+                            for t in (lo-1, lo, hi-1, hi)]
+                    path.write_text(json.dumps(rows))
+                with patch.object(atlas.subprocess, 'run', side_effect=get):
+                    rows = atlas.records(tmp, 5051, 4800)
+                self.assertEqual(requests, [(3000, 4800), (3000, 3600), (3600, 4200), (4200, 4800)])
+                self.assertEqual([r['timestamp'] for r in rows], [3000, 3599, 3600, 4199, 4200, 4799])
+                self.assertEqual(json.loads((tmp / 'atlas-5051.json').read_bytes()), rows)
+                self.assertEqual(len(list(tmp.glob('*-part*.json'))), 3)
+
+    def test_failed_or_empty_chunks_and_permanent_errors_abort(self):
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = Path(folder)
+            fail = subprocess.CalledProcessError(18, 'curl')
+            good = [dict(timestamp=3000, msm_id=5151, af=4, type='traceroute')]
+            (tmp / 'atlas-5151-part0.json').write_bytes(b'[{}]')
+            (tmp / 'atlas-5151-part1.json').write_bytes(b'[]')
+            for error in (fail, [], good):
+                with patch.object(atlas, 'fetch_window', side_effect=[fail, good, error]):
+                    with self.assertRaises((ValueError, subprocess.CalledProcessError)):
+                        atlas.records(tmp, 5151, 4800)
+                self.assertFalse((tmp / 'atlas-5151.json').exists())
+            with patch.object(atlas, 'fetch_window', side_effect=subprocess.CalledProcessError(22, 'curl')) as get:
+                with self.assertRaises(subprocess.CalledProcessError):
+                    atlas.records(tmp, 5151, 4800)
+                get.assert_called_once()
+
     def test_hop_requires_repeated_fresh_exact_replies(self):
         replies = [{'from': '1.2.3.4', 'rtt': n} for n in [1, 3, 2, -1, float('nan')]]
         replies.extend([{'from': '1.2.3.5', 'rtt': 3}, {'from': '1.2.3.5', 'rtt': 1, 'late': 1}])
