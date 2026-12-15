@@ -1,0 +1,74 @@
+name: Update all eight IP lists
+
+on:
+  schedule:
+    - cron: '15 12 * * *'
+      timezone: 'Asia/Shanghai'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-all.yml'
+      - 'scripts/*.py'
+      - 'tests/*.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-apnic-ip
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: 检出最新默认分支
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.ref_name }}
+
+      - name: 测试八版规则和边界条件
+        run: python3 -m unittest discover -s tests -v
+
+      - name: 获取 IPinfo Lite 发布版本和原始摘要
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/NetworkCats/IPinfoLite-Download/releases/latest > "$RUNNER_TEMP/ipinfo-release.json"
+
+      - name: 以同一批数据依次生成八版并校验
+        env:
+          IPINFO_RELEASE_FILE: ${{ runner.temp }}/ipinfo-release.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ip-env"
+          python="$RUNNER_TEMP/ip-env/bin/python"
+          "$python" -m pip install --only-binary=:all: --no-deps 'maxminddb==3.3.0'
+          "$python" -u -m scripts.build_all
+
+      - name: 仅暂存八版指定文件
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -c 'from scripts.build_all import files; print(*files(), sep="\n")' > "$RUNNER_TEMP/outputs"
+          git add --pathspec-from-file="$RUNNER_TEMP/outputs"
+          git diff --exit-code
+          git diff --cached --check
+          git diff --cached --stat
+
+      - name: 一次提交并推送到默认分支
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo '八版均无变化，跳过提交。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update all eight IP lists ($(TZ=Asia/Shanghai date +%F))"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          echo '八版已通过校验，统一推送完成。' >> "$GITHUB_STEP_SUMMARY"

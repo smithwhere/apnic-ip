@@ -1,0 +1,254 @@
+"""Read existing RIPE Atlas public observations only. Never send traffic to candidates."""
+from __future__ import annotations
+
+import bz2
+import csv
+import hashlib
+import ipaddress as ip
+import json
+import math
+import subprocess
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from itertools import combinations
+from pathlib import Path
+from typing import NamedTuple
+
+from .build_routing import download, guard_counts
+
+API = 'https://atlas.ripe.net/api/v2/measurements/'
+ARCHIVE = 'https://ftp.ripe.net/ripe/atlas/probes/archive/'
+# Built-in multi-target IPv4 measurements. Both sample Internet topology every 15 min.
+TOPOLOGY = (5051, 5151)
+MAX_AGE = 72 * 3600
+
+
+class Site(NamedTuple):
+    asn: int
+    lat: float
+    lon: float
+    cc: str
+
+
+class Sample(NamedTuple):
+    site: Site
+    probe: int
+    msm: int
+    ts: int
+    ms: float
+
+
+def probes(tmp: Path, now: int):
+    date = datetime.fromtimestamp(now, timezone.utc).date()
+    path = tmp / 'probes.bz2'
+    for age in (1, 2):
+        day = date - timedelta(days=age)
+        url = ARCHIVE + day.strftime('%Y/%m/%Y%m%d.json.bz2')
+        try:
+            download(url, path)
+            break
+        except subprocess.CalledProcessError:
+            if age == 2:
+                raise
+    places = {}
+    with bz2.open(path, 'rt') as stream:
+        for p in json.load(stream)['objects']:
+            lat, lon = p.get('latitude'), p.get('longitude')
+            if (not p.get('is_public') or p['status'] != 1 or not p.get('asn_v4')
+                    or lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180)
+                    or (not lat and not lon) or 'system-auto-geoip' in p.get('tags', [])):
+                continue
+            places[p['id']] = Site(p['asn_v4'], lat, lon, p['country_code'])
+    print('Atlas probe snapshot', day, len(places), flush=True)
+    guard_counts('可定位的 Atlas 探针', len(places), 1000)
+    return day.isoformat(), places
+
+
+def records(tmp: Path, msm: int, now: int):
+    path = tmp / f'atlas-{msm}.json'
+    # Fixed sample windows, leaving at least 15 minutes for late reporting.
+    url = f'{API}{msm}/results/?start={now-1800}&stop={now}&format=json'
+    subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--compressed',
+                    '--proto', '=https', '--retry', '2', '--max-time', '140',
+                    '--connect-timeout', '15', '--max-filesize', str(384 * 1024**2),
+                    '--output', str(path), url], check=True)
+    rows = json.loads(path.read_bytes())
+    if not isinstance(rows, list):
+        raise ValueError('Atlas 时间窗口响应格式异常')
+    return rows
+
+
+def replies(row, places, now, msm):
+    probe = row.get('prb_id')
+    ts = row.get('timestamp', 0)
+    if (probe not in places or row.get('af') != 4 or row.get('msm_id') != msm
+            or row.get('type') != 'traceroute' or not 0 <= now - ts <= 86400):
+        return
+    for hop in row.get('result') or ():
+        values = defaultdict(list)
+        for reply in hop.get('result') or ():
+            addr, ms = reply.get('from'), reply.get('rtt')
+            if (not addr or 'err' in reply or 'late' in reply or 'dup' in reply
+                    or type(ms) not in (float, int) or not 0 < ms < 1000):
+                continue
+            values[addr].append(ms)
+        for addr, rtts in values.items():
+            if len(rtts) >= 2:
+                # Two independent replies from this exact hop. Never use a lone minimum.
+                yield addr, Sample(places[probe], probe, msm, ts, sorted(rtts)[1])
+
+
+def history(folder, places, now, seen):
+    """Carry forward only recent, still verifiable samples, never earlier decisions."""
+    if not folder or not (folder / 'stats.json').exists():
+        return 0
+    path = folder / 'observations.tsv'
+    expected = json.loads((folder / 'stats.json').read_bytes())['sha256'][path.name]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError('历史观测记录 SHA-256 校验失败')
+    retained = 0
+    with path.open(encoding='ascii') as data:
+        for row in csv.DictReader(data, delimiter='\t'):
+            probe, ts = int(row['probe']), int(row['unix_time'])
+            site = places.get(probe)
+            if (not site or not 0 <= now - ts <= MAX_AGE or site.asn != int(row['asn'])
+                    or site.cc != row['probe_cc']):
+                continue
+            sample = Sample(site, probe, int(row['measurement']), ts, float(row['rtt_ms']))
+            if (sample.msm not in TOPOLOGY or not 0 < sample.ms < 1000
+                    or side(sample) != row['constraint']):
+                continue
+            key = str(ip.IPv4Address(row['ip']))
+            # Today's observation of the same address and probe supersedes the old one.
+            if probe not in seen[key]:
+                seen[key][probe] = sample
+                retained += 1
+    return retained
+
+
+def collect(tmp: Path, now=None, previous=None):
+    now = now or int(time.time())
+    date, places = probes(tmp, now)
+    seen = defaultdict(dict)
+    counts = {}
+    used = set()
+    end = (now // 900 - 1) * 900
+    for msm in TOPOLOGY:
+        rows = records(tmp, msm, end)
+        total = 0
+        for row in rows:
+            for addr, sample in replies(row, places, now, msm):
+                used.add(sample.probe)
+                total += 1
+                best = seen[addr].get(sample.probe)
+                if not best or sample.ms < best.ms:
+                    seen[addr][sample.probe] = sample
+        print('Atlas', msm, 'traces', len(rows), 'repeated replies', total, flush=True)
+        guard_counts('Atlas ' + str(msm), total, 5000)
+        counts[str(msm)] = total
+        del rows
+    guard_counts('Atlas 有效探针', len(used), 500)
+    retained = history(previous, places, now, seen)
+    public = {}
+    for address, samples in seen.items():
+        a = ip.IPv4Address(address)
+        if a.is_global and not a.is_multicast:
+            public[int(a)] = list(samples.values())
+    return public, {'probe_archive': date, 'window_utc': [end-1800, end], 'probes': len(used),
+                    'reused_samples': retained, 'public_ips': len(public),
+                    'repeated_hops_by_measurement': counts}
+
+
+def distance(a, b):
+    """Great-circle distance in kilometres."""
+    lat, lon = map(math.radians, a)
+    lat2, lon2 = map(math.radians, b)
+    x = math.sin((lat - lat2)/2)**2 + math.cos(lat)*math.cos(lat2)*math.sin((lon - lon2)/2)**2
+    return 12742 * math.asin(min(1, math.sqrt(x)))
+
+
+def radius(s: Sample):
+    # Vacuum light speed, both directions, plus uncertainty in the probe location.
+    return 150 * s.ms + 80
+
+
+def position(sample):
+    return sample.site.lat, sample.site.lon
+
+
+def beyond_envelope(here, r):
+    # Latitude bands padded beyond the mainland and Hainan. Test circles against
+    # *every* rectangle, including bands on the other side of a boundary.
+    lat, lon = here
+    boxes = [(16, 28, 95, 123), (28, 39, 72, 124), (39, 44, 72, 133), (44, 55, 77, 137)]
+    # Lower bounds on meridional and longitudinal arc distances.
+    for south, north, west, east in boxes:
+        dy = 110 * max(south - lat, lat - north, 0)
+        dx = max(west - lon, lon - east, 0)
+        if dx > 180:
+            dx = 0  # abstain near the antimeridian
+        zonal = 2 * 6350 * math.sin(math.radians(dx) / 2)
+        zonal *= math.sqrt(math.cos(math.radians(lat)) * math.cos(math.radians(north)))
+        if max(dy, zonal) <= r:
+            return False
+    return True
+
+
+def side(sample, margin=0):
+    here, r = position(sample), radius(sample) + margin
+    # Deliberately conservative: a circle enclosing the mainland and small inland
+    # circles. No inference near a border or from the country field alone.
+    if sample.site.cc not in (None, '', 'CN'):
+        # The rectangular envelope also excludes many distant Asian probes.
+        if distance(here, (35, 104)) > 3700 + r or beyond_envelope(here, r):
+            return 'outside'
+    inland = ((33, 111, 650), (36, 106, 600), (29.5, 107, 500),
+              (37.5, 114, 320), (32.5, 116, 300), (28, 114, 370))
+    if sample.site.cc == 'CN' and any(distance(here, (x, y)) + r < limit for x, y, limit in inland):
+        return 'mainland'
+    return 'uncertain'
+
+
+def verdict(samples):
+    """An inference pertains to the responding /32 only, never adjacent addresses."""
+    if len(samples) > 128:
+        return 'crowded'
+    if len(samples) < 2:
+        return 'single' if samples else 'unseen'
+    outcome = 'single'
+    for x, y in combinations(samples, 2):
+        d = distance(position(x), position(y))
+        if d > radius(x) + radius(y):
+            return 'conflict'  # incompatible measurements, e.g. a shared anycast IP
+        if x.probe == y.probe or x.site.asn == y.site.asn or d < 25:
+            continue
+        if outcome == 'single':
+            outcome = 'uncertain'
+        label = side(x)
+        if label != 'uncertain' and label == side(y):
+            if outcome not in ('uncertain', label):
+                return 'conflict'
+            outcome = label
+    return outcome
+
+
+def separate(x, y):
+    return (x.probe != y.probe and x.site.asn != y.site.asn
+            and distance(position(x), position(y)) >= 25)
+
+
+def independent(samples):
+    return any(separate(x, y) for x, y in combinations(samples, 2))
+
+
+def strong_outside(samples):
+    # Called only after verdict has ruled out incompatible paths and crowded IPs.
+    # Each of three distinct networks must exclude the mainland by another 500 km.
+    far = [s for s in samples if side(s, margin=500) == 'outside']
+    for i, x in enumerate(far):
+        for j in range(i + 1, len(far)):
+            y = far[j]
+            if separate(x, y) and any(separate(x, z) and separate(y, z) for z in far[j+1:]):
+                return True
+    return False

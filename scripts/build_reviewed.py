@@ -19,7 +19,7 @@ from .build_precise import (
     COUNTRIES, IPLOCATE, dbip_rows, iplocate_rows, read_input, subtract,
 )
 from .build_routing import (
-    DBIP, ROOT, Span, cidrs, download, guard_counts, intersect, merge,
+    DBIP, ROOT, Span, cidrs, download, get_geo, guard_counts, intersect, merge,
 )
 from .build_triple import GEOLITE, digest, unpack
 
@@ -44,11 +44,19 @@ PROVINCES = set('北京市 天津市 河北省 山西省 内蒙古 辽宁省 吉
 SPECIAL = {'香港特别行政区': 'HK', '澳门特别行政区': 'MO', '台湾省': 'TW'}
 
 
-def fetch(tmp: Path, month: str) -> None:
-    if not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', month):
+def fetch(tmp: Path, month: str | None = None, *, release_file=None) -> str:
+    # The combined run resolves DB-IP once. Standalone builds retain triple/'s month.
+    if month is None:
+        month = get_geo(tmp / 'dbip.csv.gz')
+    elif not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', month):
         raise ValueError('三库版的 DB-IP 月份无效')
-    for name, url in {**SOURCES, 'dbip.csv.gz': DBIP.format(month)}.items():
-        download(url, tmp / name)
+    else:
+        download(DBIP.format(month), tmp / 'dbip.csv.gz')
+    for name, url in SOURCES.items():
+        if name == 'release.json' and release_file:
+            (tmp / name).write_bytes(Path(release_file).read_bytes())
+        else:
+            download(url, tmp / name)
     unpack(tmp / 'country.tar.gz', (tmp / 'country.sha256').read_text('ascii').strip(),
            tmp / 'country.mmdb')
     release = json.loads((tmp / 'release.json').read_bytes())
@@ -60,6 +68,7 @@ def fetch(tmp: Path, month: str) -> None:
              tmp / 'ipinfo.mmdb')
     if asset['digest'] != 'sha256:' + digest(tmp / 'ipinfo.mmdb'):
         raise ValueError('IPinfo Lite 的 SHA-256 校验失败')
+    return month
 
 
 def check_mmdb(reader, expected: str) -> str:
@@ -174,7 +183,7 @@ def operators(tmp: Path):
     return mainland, subtract(mainland, merge(other))
 
 
-def visible(path: Path, targets: list[Span]):
+def visible(path: Path, targets: list[Span], *, min_peers=1):
     """Clip the RIS snapshot to targets. A default route is never sufficient."""
     ends = [hi for _, hi in targets]
     matches = []
@@ -191,11 +200,13 @@ def visible(path: Path, targets: list[Span]):
             bits = int(length)
             if not bits or int(peers) < 1:
                 continue
+            total += 1
+            if int(peers) < min_peers:
+                continue
             lo = int(ip.IPv4Address(first))
             hi = lo | ((1 << (32 - bits)) - 1)
             if bits < 1 or hi - lo + 1 != 1 << (32 - bits):
                 raise ValueError('RIS 前缀异常')
-            total += 1
             i = bisect_left(ends, lo)
             if i < len(targets) and targets[i][0] <= hi:
                 matches.append((lo, hi))
