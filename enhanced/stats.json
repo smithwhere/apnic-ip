@@ -9,8 +9,8 @@
     "baseline_cidrs": 4065,
     "sources": {
       "misakaio": {
-        "input_ranges": 3857,
-        "added_addresses": 528387
+        "input_ranges": 3858,
+        "added_addresses": 530435
       },
       "gaoyifan": {
         "input_ranges": 4138,
@@ -18,7 +18,7 @@
       },
       "iptoasn_corroborated": {
         "input_ranges": 2934,
-        "added_addresses": 771840
+        "added_addresses": 769792
       }
     },
     "cidrs": 4345,
