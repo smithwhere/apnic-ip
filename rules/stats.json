@@ -1,6 +1,6 @@
 {
   "dbip_month": "2026-12",
-  "domain_suffixes": 107823,
+  "domain_suffixes": 107779,
   "ipv4": {
     "cidrs": 4065,
     "addresses": 285185917,
@@ -9,11 +9,11 @@
   "ipv6": {
     "cidrs": 1479
   },
-  "total_rules": 113367,
+  "total_rules": 113323,
   "sha256": {
-    "domains.txt": "7eb1c797cf6c3555aad645c2fd0f3fb6767cc1a17a299add8391ad9a6c641eb4",
+    "domains.txt": "2021a310e4544ba59e9485c450bb73f1f888684cb04ef171450dd52df89b42c9",
     "ipv4.txt": "0a970a99c479a138aa7220d1eaff3dd712c90213bf383f8202b9a506e9e82a81",
     "ipv6.txt": "019640067207370de48a626508ccca319d3cb1cdc2e8f8c081cbe1c60fc50c7e",
-    "CN.list": "33b2e868d4774eef9ca783c0b7a7703428aaa0d9d8ce750ee11a9bcc1a8a1a8e"
+    "CN.list": "ce00a7af12c132c518325bef3edb8c69f2793913fa33d9654fa7f41a8a7278db"
   }
 }
