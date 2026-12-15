@@ -6,6 +6,28 @@
 [![精准版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml)
 [![全量核验版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-verified.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-verified.yml)
 [![三库核验版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-triple.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-triple.yml)
+[![复核版纯 IP 分流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-reviewed.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-reviewed.yml)
+
+## 复核版 · 仅 IPv4 与 IPv6
+
+**[订阅纯 IP 规则集](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/reviewed/CN.list)**　|　[IPv4 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/reviewed/ipv4.txt)　|　[IPv6 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/reviewed/ipv6.txt)　|　[统计与校验值](reviewed/stats.json)
+
+复核版每天从最新提交的三库版重新计算。只调整符合下表条件的 IPv4 子网，IPv6 与三库版保持一致。原六版可以照常订阅。在 Shadowrocket 的 `[Rule]` 中，用下面一行替换旧的国内直连订阅，放在自定义例外之后、`FINAL` 之前。若同时使用旧版，剔除的地址仍可能被旧规则匹配。
+
+```ini
+RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/reviewed/CN.list,DIRECT
+```
+
+| 复核范围 | 调整条件 | 不满足条件时 |
+| --- | --- | --- |
+| 名单内，IPinfo Lite 和 ip2region 都标为非大陆 | 两库指向同一个非大陆国家或地区，且 DB-IP、IPLocate、MaxMind 中至少一家也指向该地，厂商无大陆标注，才剔除 | 保留 |
+| 名单外，厂商明确标为大陆，厂商数据无冲突，且 RIPE RIS 可见非默认路由 | 五库至少三家标为大陆，其中至少一家是 IPinfo Lite 或 ip2region，才补入 | 暂不补入 |
+
+港澳台按非大陆处理。未知结果不投票。补漏范围限于 AWS、华为云、Zenlayer 的地区数据和 Cloudflare 公布的京东云回源地址。BGP 路由只用来确认样本可见性。多个定位库可能共用数据，跨境网络和任播地址仍可能误判。每次重新筛选候选地址，证据变化时可自动撤销先前的增删。
+
+[剔除子网](reviewed/removed.txt) · [补入子网](reviewed/added.txt) · [逐段复核明细](reviewed/audit.tsv) · [判定说明与来源](reviewed/NOTICE.md) · [运行记录](https://github.com/smithwhere/apnic-ip/actions/workflows/update-reviewed.yml)
+
+IP address data powered by [IPinfo](https://ipinfo.io/) and [IPLocate.io](https://www.iplocate.io/) · [ip2region](https://github.com/lionsoul2014/ip2region) · [IP Geolocation by DB-IP](https://db-ip.com/) · GeoLite Data by [MaxMind](https://www.maxmind.com/)
 
 ## 三库核验版 · 仅 IPv4 与 IPv6
 
@@ -160,7 +182,8 @@ rules:
 - 北京时间 15:15，[精准版任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-precise.yml) 读取已发布的两份双栈列表，每日重新下载两库并核对，只更新 `precise/`。如果增强版未覆盖当前综合版，或任一库下载、校验失败，保留上次结果。
 - 北京时间 16:15，[全量核验任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-verified.yml) 校验精准版 IP 文件，下载两库，对全部地址重新核验，只更新 `verified/`。任一库下载或校验失败时保留上次发布的列表。
 - 北京时间 17:15，[三库核验任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-triple.yml) 读取全量核验版，用 GeoLite2 Country 复核两库分歧。只更新 `triple/`。压缩包校验失败、数据库超过有效期或输入不一致时，保留上次发布的列表。
-- 六项任务均可手动运行。GitHub 调度可能有延迟，客户端也需要定期刷新订阅。计算脚本或分流工作流变更时会自动测试并生成一遍。
+- 北京时间 18:15，[复核版任务](https://github.com/smithwhere/apnic-ip/actions/workflows/update-reviewed.yml) 从三库版重新筛查 IPv4，下载定位、厂商及路由数据，更新 `reviewed/` 下的规则、增删清单、复核明细和统计。
+- 七项任务均可手动运行。GitHub 调度可能有延迟，客户端也需要定期刷新订阅。计算脚本或分流工作流变更时会自动测试并生成一遍。
 - 下载或校验失败时保留仓库中的上一版。原综合版若任一分类的输出条数比上一版下降超过 30%，任务会暂停本次发布，等待核查。文件无变化时跳过提交。
 
 本地复现需要 Python 3.10+、curl 和仓库里的 `apnic/CN/`。生成增强版还需要 `rules/ipv4.txt` 和 `rules/ipv6.txt`。精准版只需要 `rules/` 和 `enhanced/` 里的 IPv4、IPv6 文本和各自的 `stats.json`。全量核验版读取 `precise/ipv4.txt`、`precise/ipv6.txt` 和 `precise/stats.json`。在仓库根目录运行测试，再按需选择生成命令。
@@ -180,3 +203,5 @@ python3 -m venv .venv
 .venv/bin/python -m pip install --only-binary=:all: --no-deps 'maxminddb==3.3.0'
 .venv/bin/python -m scripts.build_triple
 ```
+
+复核版读取 `triple/ipv4.txt`、`triple/ipv6.txt` 和 `triple/stats.json`。使用上面的虚拟环境，在仓库根目录运行 `.venv/bin/python -m scripts.build_reviewed`。构建时会下载[复核所需的公开数据](reviewed/NOTICE.md)，各文件的 SHA-256 可在运行日志中查看。
