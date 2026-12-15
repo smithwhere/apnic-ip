@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+from collections import defaultdict
 import ipaddress as ip
 import json
 import re
@@ -44,7 +45,9 @@ def geofeed(path: Path, minimum: int):
                 continue
             if row[0].lower().strip() in ('network', 'ip_prefix', 'prefix', 'ip_range'):
                 continue
-            prefix, cc, region = (s.strip().upper() for s in row[:3])
+            if len(row) < 2:
+                raise ValueError(f'{path.name} 缺少地区列')
+            prefix, cc, region = (s.strip().upper() for s in (row + [''])[:3])
             n = ip.ip_network(prefix)
             if n.version != 4:
                 continue
@@ -77,4 +80,25 @@ def azure(path: Path):
                 if n.version == 4:
                     yield n, 'CN'
     print('Azure China', sorted(found), flush=True)
-    guard_counts('Azure China 地区', len(found), 2)
+    if not {'chinaeast', 'chinanorth'}.issubset(found):
+        raise ValueError('Azure 中国区域不完整')
+
+
+def claims(tmp):
+    """Keep overlapping claims separate. Conflict and unknowns veto a change."""
+    pieces = defaultdict(list)
+    feeds = {'aws.csv': 2000, 'hw.csv': 300, 'zen.csv': 500,
+             **{name: limit for name, (_, limit) in FEEDS.items()}}
+    for name, minimum in feeds.items():
+        for net, country in geofeed(tmp / name, minimum):
+            pieces[(name[:-4], country)].append((int(net[0]), int(net[-1])))
+    for net, country in azure(tmp / 'azure.json'):
+        pieces['azure', country].append((int(net[0]), int(net[-1])))
+    cf = json.loads((tmp / 'cf.json').read_bytes())
+    if cf['success'] is not True:
+        raise ValueError('Cloudflare 数据错误')
+    for net in map(ip.ip_network, cf['result']['jdcloud_cidrs']):
+        if net.version == 4:
+            pieces['jdcloud', 'CN'].append((int(net[0]), int(net[-1])))
+    guard_counts('JD Cloud', len(pieces['jdcloud', 'CN']), 10)
+    return {key: merge(ranges) for key, ranges in pieces.items()}

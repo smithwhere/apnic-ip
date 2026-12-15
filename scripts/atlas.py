@@ -19,9 +19,6 @@ API = 'https://atlas.ripe.net/api/v2/measurements/'
 ARCHIVE = 'https://ftp.ripe.net/ripe/atlas/probes/archive/'
 # Built-in multi-target IPv4 measurements. Both sample Internet topology every 15 min.
 TOPOLOGY = (5051, 5151)
-# Existing public measurements towards major networks serving mainland China.
-NETWORKS = (9808, 4134, 4837, 58453, 4809, 9929, 45102, 4808)
-
 
 class Site(NamedTuple):
     asn: int
@@ -64,29 +61,10 @@ def probes(tmp: Path, now: int):
     return day.isoformat(), places
 
 
-def ongoing(tmp: Path):
-    ids = set()
-    for asn in NETWORKS:
-        path = tmp / f'as{asn}.json'
-        url = f'{API}?type=traceroute&af=4&status=2&target_asn={asn}&page_size=100'
-        download(url, path)
-        rows = json.loads(path.read_bytes())['results']
-        by_size = sorted(rows, key=lambda m: m.get('probes_scheduled') or 0, reverse=True)
-        selected = [int(m['id']) for m in by_size if m.get('is_public') and
-                    m['af'] == 4 and m.get('target_asn') == asn][:3]
-        print('Atlas ASN', asn, 'public measurements', len(rows), selected, flush=True)
-        ids.update(selected)
-    return sorted(ids.difference(TOPOLOGY))
-
-
 def records(tmp: Path, msm: int, now: int):
     path = tmp / f'atlas-{msm}.json'
-    if msm in TOPOLOGY:
-        # Fixed window with a delay for late reporting. Request one bounded slice per protocol.
-        end = (now // 900 - 1) * 900
-        url = f'{API}{msm}/results/?start={end-1800}&stop={end}&format=json'
-    else:
-        url = f'{API}{msm}/latest/?lookback_days=1&public_only=true&versions=2'
+    # Fixed sample windows, leaving at least 15 minutes for late reporting.
+    url = f'{API}{msm}/results/?start={now-1800}&stop={now}&format=json'
     subprocess.run(['curl', '--fail', '--silent', '--show-error', '--location', '--compressed',
                     '--proto', '=https', '--retry', '2', '--max-time', '140',
                     '--connect-timeout', '15', '--max-filesize', str(384 * 1024**2),
@@ -122,8 +100,9 @@ def collect(tmp: Path, now=None):
     seen = defaultdict(dict)
     counts = {}
     used = set()
-    for msm in [*TOPOLOGY, *ongoing(tmp)]:
-        rows = records(tmp, msm, now)
+    end = (now // 900 - 1) * 900
+    for msm in TOPOLOGY:
+        rows = records(tmp, msm, end)
         total = 0
         for row in rows:
             for addr, sample in replies(row, places, now, msm):
@@ -133,8 +112,7 @@ def collect(tmp: Path, now=None):
                 if not best or sample.ms < best.ms:
                     seen[addr][sample.probe] = sample
         print('Atlas', msm, 'traces', len(rows), 'repeated replies', total, flush=True)
-        if msm in TOPOLOGY:
-            guard_counts('Atlas ' + str(msm), total, 5000)
+        guard_counts('Atlas ' + str(msm), total, 5000)
         counts[str(msm)] = total
         del rows
     guard_counts('Atlas 有效探针', len(used), 500)
@@ -143,5 +121,83 @@ def collect(tmp: Path, now=None):
         a = ip.IPv4Address(address)
         if a.is_global and not a.is_multicast:
             public[int(a)] = list(samples.values())
-    return public, {'probe_archive': date, 'probes': len(used), 'public_ips': len(public),
+    return public, {'probe_archive': date, 'window_utc': [end-1800, end], 'probes': len(used), 'public_ips': len(public),
                     'repeated_hops_by_measurement': counts}
+
+
+def distance(a, b):
+    """Great-circle distance in kilometres."""
+    lat, lon = map(math.radians, a)
+    lat2, lon2 = map(math.radians, b)
+    x = math.sin((lat - lat2)/2)**2 + math.cos(lat)*math.cos(lat2)*math.sin((lon - lon2)/2)**2
+    return 12742 * math.asin(min(1, math.sqrt(x)))
+
+
+def radius(s: Sample):
+    # Vacuum light speed, both directions, plus uncertainty in the probe location.
+    return 150 * s.ms + 80
+
+
+def position(sample):
+    return sample.site.lat, sample.site.lon
+
+
+def beyond_envelope(here, r):
+    # Latitude bands padded beyond the mainland and Hainan. Test circles against
+    # *every* rectangle, including bands on the other side of a boundary.
+    lat, lon = here
+    boxes = [(16, 28, 95, 123), (28, 39, 72, 124), (39, 44, 72, 133), (44, 55, 77, 137)]
+    # Lower bounds on meridional and longitudinal arc distances.
+    for south, north, west, east in boxes:
+        dy = 110 * max(south - lat, lat - north, 0)
+        dx = max(west - lon, lon - east, 0)
+        if dx > 180:
+            dx = 0  # abstain near the antimeridian
+        zonal = 2 * 6350 * math.sin(math.radians(dx) / 2)
+        zonal *= math.sqrt(math.cos(math.radians(lat)) * math.cos(math.radians(north)))
+        if max(dy, zonal) <= r:
+            return False
+    return True
+
+
+def side(sample):
+    here, r = position(sample), radius(sample)
+    # Deliberately conservative: a circle enclosing the mainland and small inland
+    # circles. No inference near a border or from the country field alone.
+    if sample.site.cc not in (None, '', 'CN'):
+        # Additional padded enclosing discs for the southern and eastern areas.
+        if distance(here, (35, 104)) > 3700 + r or beyond_envelope(here, r):
+            return 'outside'
+    inland = ((33, 111, 650), (36, 106, 600), (29.5, 107, 500),
+              (37.5, 114, 320), (32.5, 116, 300), (28, 114, 370))
+    if sample.site.cc == 'CN' and any(distance(here, (x, y)) + r < limit for x, y, limit in inland):
+        return 'mainland'
+    return 'uncertain'
+
+
+def verdict(samples):
+    """An inference pertains to the responding /32 only, never adjacent addresses."""
+    if len(samples) > 128:
+        return 'crowded'
+    if len(samples) < 2:
+        return 'single' if samples else 'unseen'
+    outcome = 'single'
+    for x, y in combinations(samples, 2):
+        d = distance(position(x), position(y))
+        if d > radius(x) + radius(y):
+            return 'conflict'  # incompatible measurements, e.g. a shared anycast IP
+        if x.probe == y.probe or x.site.asn == y.site.asn or d < 25:
+            continue
+        if outcome == 'single':
+            outcome = 'uncertain'
+        label = side(x)
+        if label != 'uncertain' and label == side(y):
+            if outcome not in ('uncertain', label):
+                return 'conflict'
+            outcome = label
+    return outcome
+
+
+def independent(samples):
+    return any(x.probe != y.probe and x.site.asn != y.site.asn and
+               distance(position(x), position(y)) >= 25 for x, y in combinations(samples, 2))

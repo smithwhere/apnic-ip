@@ -1,57 +1,69 @@
 name: Update all eight IP lists
 
 on:
+  schedule:
+    - cron: '15 12 * * *'
+      timezone: 'Asia/Shanghai'
+  workflow_dispatch:
   push:
-    branches: [validation/measured-routing]
+    branches: [main, validation/measured-routing]
+    paths:
+      - '.github/workflows/update-all.yml'
+      - 'scripts/*.py'
+      - 'tests/*.py'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: update-apnic-ip-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  validate:
+  update:
+    if: github.ref_type == 'branch' && (github.ref_name == github.event.repository.default_branch || github.ref_name == 'validation/measured-routing')
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: 检出当前分支
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
-      - name: Check baseline and cloud coverage
+          ref: ${{ github.ref_name }}
+          persist-credentials: ${{ github.ref_name == github.event.repository.default_branch }}
+
+      - name: 测试八版规则和边界条件
+        run: python3 -m unittest discover -s tests -v
+
+      - name: 以同一批数据依次生成八版并校验
+        shell: bash
         run: |
-          python3 -m unittest discover -s tests
-          python3 - <<'PY'
-          import tempfile
-          from pathlib import Path
-          from scripts import cloud
-          from scripts.build_routing import read_networks, merge, intersect
-          from scripts.build_precise import subtract
-          from scripts.build_enhanced import size
-          base = merge(read_networks(Path('reviewed/ipv4.txt'), 4)[4])
-          with tempfile.TemporaryDirectory() as t:
-              tmp = Path(t)
-              try:
-                  print('Azure week', cloud.extra(tmp))
-              finally:
-                  for k, path in sorted((p.name, p) for p in tmp.iterdir()):
-                      print(k, path.stat().st_size)
-                      inp = cloud.azure(path) if k == 'azure.json' else cloud.geofeed(path, cloud.FEEDS[k][1])
-                      cn, other = [], []
-                      for n, cc in inp:
-                          if cc != '?':
-                              (cn if cc == 'CN' else other).append((int(n[0]), int(n[-1])))
-                      print('CN gaps', size(subtract(merge(cn),base)), 'non-CN hits', size(intersect(merge(other),base)))
-          PY
-      - name: Check current public multi-site data
-        if: always()
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ip-env"
+          python="$RUNNER_TEMP/ip-env/bin/python"
+          "$python" -m pip install --only-binary=:all: --no-deps 'maxminddb==3.3.0'
+          "$python" -u -m scripts.build_all
+
+      - name: 仅暂存八版指定文件
+        shell: bash
         run: |
-          python3 - <<'PY'
-          import tempfile, ipaddress, csv
-          from pathlib import Path
-          from scripts import atlas
-          with tempfile.TemporaryDirectory() as folder:
-              observations, info = atlas.collect(Path(folder))
-              print(info)
-              with open('reviewed/audit.tsv') as f:
-                  pending = {int(a) for row in csv.DictReader(f, delimiter='\t') if row['decision'] in ('keep','defer') for a in ipaddress.ip_network(row['cidr'])}
-              seen = pending.intersection(observations)
-              print('pending observed', len(seen), 'from multiple networks',sum(len({m.site.asn for m in observations[i]})>=2 for i in seen))
-          PY
+          set -euo pipefail
+          python3 -c 'from scripts.build_all import files; print(*files(), sep="\n")' > "$RUNNER_TEMP/outputs"
+          git add --pathspec-from-file="$RUNNER_TEMP/outputs"
+          git diff --exit-code
+          git diff --cached --check
+          git diff --cached --stat
+          cat measured/added.txt measured/removed.txt
+      - name: 一次提交并推送到默认分支
+        if: github.ref_name == github.event.repository.default_branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --cached --quiet; then
+            echo '八版均无变化，跳过提交。' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update all eight IP lists ($(TZ=Asia/Shanghai date +%F))"
+          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
+          echo '八版已通过校验，统一推送完成。' >> "$GITHUB_STEP_SUMMARY"

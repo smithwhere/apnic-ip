@@ -19,7 +19,7 @@ from .build_precise import (
     COUNTRIES, IPLOCATE, dbip_rows, iplocate_rows, read_input, subtract,
 )
 from .build_routing import (
-    DBIP, ROOT, Span, cidrs, download, guard_counts, intersect, merge,
+    DBIP, ROOT, Span, cidrs, download, get_geo, guard_counts, intersect, merge,
 )
 from .build_triple import GEOLITE, digest, unpack
 
@@ -44,10 +44,15 @@ PROVINCES = set('北京市 天津市 河北省 山西省 内蒙古 辽宁省 吉
 SPECIAL = {'香港特别行政区': 'HK', '澳门特别行政区': 'MO', '台湾省': 'TW'}
 
 
-def fetch(tmp: Path, month: str) -> None:
-    if not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', month):
+def fetch(tmp: Path, month: str | None = None) -> str:
+    # The combined run resolves DB-IP once. Standalone builds retain triple/'s month.
+    if month is None:
+        month = get_geo(tmp / 'dbip.csv.gz')
+    elif not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', month):
         raise ValueError('三库版的 DB-IP 月份无效')
-    for name, url in {**SOURCES, 'dbip.csv.gz': DBIP.format(month)}.items():
+    else:
+        download(DBIP.format(month), tmp / 'dbip.csv.gz')
+    for name, url in SOURCES.items():
         download(url, tmp / name)
     unpack(tmp / 'country.tar.gz', (tmp / 'country.sha256').read_text('ascii').strip(),
            tmp / 'country.mmdb')
@@ -60,6 +65,7 @@ def fetch(tmp: Path, month: str) -> None:
              tmp / 'ipinfo.mmdb')
     if asset['digest'] != 'sha256:' + digest(tmp / 'ipinfo.mmdb'):
         raise ValueError('IPinfo Lite 的 SHA-256 校验失败')
+    return month
 
 
 def check_mmdb(reader, expected: str) -> str:
