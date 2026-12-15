@@ -14,17 +14,17 @@
       1797321600,
       1797323400
     ],
-    "probes": 13257,
+    "probes": 13258,
     "priority_window_utc": [
       1797300000,
       1797301800
     ],
-    "priority_supplemental_samples": 24,
-    "reused_samples": 585,
-    "public_ips": 122182,
+    "priority_supplemental_samples": 0,
+    "reused_samples": 509,
+    "public_ips": 122199,
     "repeated_hops_by_measurement": {
-      "5051": 280092,
-      "5151": 287499
+      "5051": 280170,
+      "5151": 287558
     }
   },
   "input_sha256": {
@@ -44,10 +44,10 @@
     "do.csv": "be3e98fa8452cc3d4d883f3a92a4fd5cfdb2ac7f7365cc6a5adf87cc702877fd",
     "azure.json": "eac648cd88565c59f728c401f4b256902bd6ffe177be967d1cabb3dce85faeac",
     "probes.bz2": "e12451eaab29995c2714dddd877d1e3bc651275b9c8a9ee1fa32f53a639eb5b6",
-    "atlas-5051.json": "49638f9d6a0d3fcd80634e4f1211b8074bf4af8fdac4f72971dd9ce23a273e4f",
-    "atlas-5151.json": "e05fed15ae1d661f881272a8a37864615c4c17228350e2973ec34ecd544af5e0",
-    "earlier/atlas-5051.json": "6ef3956c67b1f41328499a650120bfd1ccf8d9ed446ce8bf92cae7010c2f3654",
-    "earlier/atlas-5151.json": "298544a02d9a756eca25313ddde53183b35b50a36ddd72be448bdbee75580b31",
+    "atlas-5051.json": "9b1b3b0bc7fc890ce30890e7cb34d331ce2617c7c0677681e06e7350d0829fe8",
+    "atlas-5151.json": "5894b086c9bc0db15aa4ba9f63cffdf529ce11adb2aa0c2574dbe28990353d01",
+    "earlier/atlas-5051.json": "d0f2551d125d12ee5317742100bbc3545c070234c2bfe941516d66be96ce63ea",
+    "earlier/atlas-5151.json": "c28ee0228bd30aa87e8be1a541b401147e66801e3e46a2e8a4a00a5d17d368df",
     "manifest.json": "de67a9660c5d792be62aa44306338c0627af1535042a76c27353b155c2d97dc5",
     "geofeed.csv.gz": "69dc02e0b26a2b46172143399047d3a70fbd9b6d2ff16fa3fea5db940e1a10b5",
     "asn.tsv.gz": "1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e",
@@ -56,15 +56,15 @@
   "ipv4": {
     "input_addresses": 285658118,
     "from_reviewed_pending": 25020,
-    "candidates": 1921004,
-    "observed": 222,
-    "multisite": 75,
+    "candidates": 1921005,
+    "observed": 223,
+    "multisite": 76,
     "signals": {
       "unseen": 1920782,
       "single": 137,
       "uncertain": 48,
       "near_outside": 14,
-      "outside_3": 19,
+      "outside_3": 20,
       "outside": 4
     },
     "reasons": {
@@ -72,31 +72,31 @@
       "no_route": 665424,
       "unanimous_registered_routed": 51715,
       "outside_evidence": 2567,
-      "three_distant_sites": 17,
+      "three_distant_sites": 18,
       "measured_outside": 1
     },
     "cn_registered_100_peers": 1230540,
     "pending_observed": 90,
     "pending_multisite": 41,
-    "removed": 18,
+    "removed": 19,
     "added": 51715,
-    "addresses": 285709815,
-    "cidrs": 4476
+    "addresses": 285709814,
+    "cidrs": 4480
   },
   "ipv6": {
     "source": "reviewed/ipv6.txt",
     "addresses": "2032672356541828213580229198741498",
     "cidrs": 1751
   },
-  "total_rules": 6227,
+  "total_rules": 6231,
   "sha256": {
-    "ipv4.txt": "43117d891adce38b7ad29596254cfb575b051a73d1c6ac462f7dbd2f41ef13b4",
+    "ipv4.txt": "6b045c32a01c2f5db6ab98154d4cdcf482bd3049c74e36e1bf06330e8bdb0781",
     "ipv6.txt": "b768c8bdee9278c33ebf7fcfccf5db77bac925dc6d0406a4c37a2163ce5db22b",
-    "CN.list": "ba875b82b46ba4fdecffda767e79dd016a83e7c76b9ab8b0878ac6c8cc75ea54",
-    "removed.txt": "472cb0fb0fa2f37e308d3586199ac2e30b3c2b5207d8fa41b145c2bf12219c50",
+    "CN.list": "0a942d7e2f1af0aa33aeb514ae99460bdbcf1b631c6eb0d7a2ec121053f917c0",
+    "removed.txt": "be9ccb05068916cf1c00e68c95137e7e78f4b98ecf06fb438de6e2a234e8a777",
     "added.txt": "fba001c27835cbc39418367ebf2ed7fc9a8817d3b3aa7f6e296d8d73e6ef44b2",
-    "audit.tsv": "3f9f74255fd8e008ab68bc42f74ea6e6d8fba4a3fe131117a8ceb3cd6ba7ae35",
-    "observations.tsv": "8db06f8fb3d8a0eaa14b940a5e3e1bdffc08eeb8296c3ab8564012b91083a9b0",
+    "audit.tsv": "1a1e56294b7780f7cb5489001b7fbcdfb3e2121563e782f528db528266677cd1",
+    "observations.tsv": "17481e9faf0d238f6d1fdb1c10742b7774998a7a0b0c662acc75ce4a1c5735f2",
     "recheck.tsv": "b4ff86547e69bd3a18e392753d1747bc21fa10de88aa1d7f01929ecab05ea870"
   },
   "priority": {
