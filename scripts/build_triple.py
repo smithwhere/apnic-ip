@@ -16,6 +16,7 @@ from .build_precise import (
     COUNTRIES, IPLOCATE, Votes, classify, dbip_rows, iplocate_rows, read_input, subtract,
 )
 from .build_routing import DBIP, FAMILIES, ROOT, Span, cidrs, download, intersect, merge
+from .build_verified import database_sha256, dispute_sha256
 
 GEOLITE = ('https://raw.githubusercontent.com/GitSquared/node-geolite2-redist/'
            'master/redist/GeoLite2-Country.tar.gz')
@@ -39,7 +40,7 @@ def unpack(archive: Path, expected: str, target: Path) -> None:
 
 
 def disputes(v: int, source: list[Span], a: Votes, b: Votes, published: dict) -> list[Span]:
-    """The published list stores totals only. Reconstruct the two opposing votes."""
+    """Reconstruct opposing votes and verify their exact published address set."""
     agreed = intersect(a.cn, b.cn)
     different = merge(intersect(a.cn, b.outside) + intersect(b.cn, a.outside))
     counts = {'addresses': size(source), 'retained_both_cn': size(agreed),
@@ -48,6 +49,8 @@ def disputes(v: int, source: list[Span], a: Votes, b: Votes, published: dict) ->
     if (intersect(a.outside, b.outside)
             or any(int(published[k]) != n for k, n in counts.items())):
         raise ValueError(f'IPv{v} 两库判定与全量核验版不一致，暂缓发布')
+    if published.get('disputed_sha256') != dispute_sha256(v, different):
+        raise ValueError(f'IPv{v} 分歧范围 SHA-256 与全量核验版不一致或缺失，暂缓发布')
     return different
 
 
@@ -97,12 +100,15 @@ def build(root: Path, tmp: Path, reader) -> dict:
 
     verified = json.loads((root / 'verified/stats.json').read_text(encoding='utf-8'))
     source = {v: read_input(root, 'verified', v) for v in FAMILIES}
+    databases = database_sha256(tmp)
+    if verified.get('database_sha256') != databases:
+        raise ValueError('两库数据库 SHA-256 与全量核验版不一致或缺失，暂缓发布')
     dbip = classify(dbip_rows(tmp / 'dbip.csv.gz'), source, 'DB-IP')
     iplocate = classify(iplocate_rows(tmp / 'iplocate.zip'), source, 'IPLocate')
     stats = {
         'geoip': ['DB-IP Country Lite', 'IPLocate IP to Country', 'MaxMind GeoLite2 Country'],
         'dbip_month': verified['dbip_month'], 'geolite2_date': built.date().isoformat(),
-        'verified_sha256': {}, 'sha256': {},
+        'database_sha256': databases, 'verified_sha256': {}, 'sha256': {},
     }
     files, combined = {}, []
     for v in FAMILIES:

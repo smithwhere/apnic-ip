@@ -14,6 +14,7 @@ from unittest.mock import patch
 
 from scripts import build_precise as precise
 from scripts import build_triple as triple
+from scripts import build_verified as verified
 
 
 class Database:
@@ -45,11 +46,11 @@ class TripleTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = Path(folder.name)
-        self.src = self.root / 'verified'
+        self.src = self.root / 'precise'
         self.src.mkdir()
         self.out = self.root / 'triple'
         self.db = Database()
-        stats = {'sha256': {}, 'dbip_month': '2026-12'}
+        stats = {'sha256': {}}
         rows = []
         locations = []
         for v, base in [(4, '1.2.3.0'), (6, '2400:3200::')]:
@@ -58,8 +59,6 @@ class TripleTests(unittest.TestCase):
             path = self.src / f'ipv{v}.txt'
             path.write_text(f'{addr}/{bits-8}\n')
             stats['sha256'][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
-            stats[f'ipv{v}'] = dict(cidrs=1, addresses=256, retained_both_cn=64,
-                                   retained_disputed=128, retained_uncertain=64)
             for i, (a, b) in enumerate([('CN', 'CN'), ('CN', 'JP'), ('MO', 'CN'), ('ZZ', 'TW')]):
                 start = addr + 64*i
                 rows.append(f'{start},{start+63},{a}\n')
@@ -69,6 +68,9 @@ class TripleTests(unittest.TestCase):
             stream.writelines(rows)
         with zipfile.ZipFile(self.root / 'iplocate.zip', 'w') as archive:
             archive.writestr('ip-to-country.csv', 'network,country_code\n' + ''.join(locations))
+        with patch.object(precise, 'guard_counts'):
+            verified.build(self.root, self.root, '2026-12')
+        self.src = self.root / 'verified'
 
     def build(self):
         with patch.object(precise, 'guard_counts'):
@@ -139,6 +141,104 @@ class TripleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             self.build()
         self.assertEqual(self.snapshot(self.out), old)
+
+    def test_database_hashes_are_published_and_propagated(self):
+        expected = {name: hashlib.sha256((self.root / name).read_bytes()).hexdigest()
+                    for name in ('dbip.csv.gz', 'iplocate.zip')}
+        stats = json.loads((self.src / 'stats.json').read_text())
+        self.assertEqual(stats.get('database_sha256'), expected)
+        self.assertEqual(self.build().get('database_sha256'), expected)
+
+    def test_database_byte_drift_preserves_previous_output(self):
+        self.build()
+        old = self.snapshot(self.out)
+        for name in ('dbip.csv.gz', 'iplocate.zip'):
+            with self.subTest(database=name):
+                path = self.root / name
+                original = path.read_bytes()
+                try:
+                    if name == 'dbip.csv.gz':
+                        path.write_bytes(original + gzip.compress(b'', mtime=0))
+                    else:
+                        with zipfile.ZipFile(path, 'a') as archive:
+                            archive.comment = b'repacked'
+                    # Valid archives, identical CSV records, different snapshot bytes.
+                    with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                        self.build()
+                    self.assertEqual(self.snapshot(self.out), old)
+                finally:
+                    path.write_bytes(original)
+
+    def test_equal_counts_different_disputes_are_rejected(self):
+        for v, address in [(4, '1.2.3.0'), (6, '2400:3200::')]:
+            with self.subTest(version=v):
+                base = int(ip.ip_address(address))
+                source = [(base, base + 255)]
+                a = precise.Votes([(base, base + 127)], [(base + 128, base + 191)])
+                before = precise.Votes(
+                    [(base, base + 63), (base + 128, base + 191)],
+                    [(base + 64, base + 127), (base + 192, base + 255)])
+                after = precise.Votes(
+                    [(base + 64, base + 191)],
+                    [(base, base + 63), (base + 192, base + 255)])
+                _, published = verified.screen(v, source, a, before)
+                _, moved = verified.screen(v, source, a, after)
+                for key in ('addresses', 'retained_both_cn',
+                            'retained_disputed', 'retained_uncertain'):
+                    self.assertEqual(published[key], moved[key])
+                self.assertEqual(triple.disputes(v, source, a, before, published),
+                                 [(base + 64, base + 191)])
+                # Exercise the range guard independently of the archive SHA-256 guard.
+                with self.assertRaisesRegex(ValueError, '分歧范围 SHA-256'):
+                    triple.disputes(v, source, a, after, published)
+
+    def test_missing_snapshot_metadata_preserves_previous_output(self):
+        self.build()
+        old = self.snapshot(self.out)
+        metadata = self.src / 'stats.json'
+        original = metadata.read_text()
+        for keys in [('database_sha256',), ('database_sha256', 'dbip.csv.gz'),
+                     ('database_sha256', 'iplocate.zip'),
+                     ('ipv4', 'disputed_sha256'), ('ipv6', 'disputed_sha256')]:
+            with self.subTest(missing=keys):
+                stats = json.loads(original)
+                target = stats if len(keys) == 1 else stats.get(keys[0], {})
+                target.pop(keys[-1], None)
+                metadata.write_text(json.dumps(stats))
+                with self.assertRaises(ValueError):
+                    self.build()
+                self.assertEqual(self.snapshot(self.out), old)
+
+    def test_bad_dispute_digest_preserves_previous_output(self):
+        self.build()
+        old = self.snapshot(self.out)
+        self.db.changed = True  # IPv4 would change if written before the IPv6 check.
+        metadata = self.src / 'stats.json'
+        original = metadata.read_text()
+        for v in (4, 6):
+            with self.subTest(version=v):
+                stats = json.loads(original)
+                stats[f'ipv{v}']['disputed_sha256'] = '0' * 64
+                metadata.write_text(json.dumps(stats))
+                with self.assertRaisesRegex(ValueError, '分歧范围 SHA-256'):
+                    self.build()
+                self.assertEqual(self.snapshot(self.out), old)
+
+    def test_dispute_digest_is_canonical(self):
+        for v, address, width in [(4, '1.2.3.0', 64), (6, '2400:3200::', 2**80)]:
+            with self.subTest(version=v):
+                base = int(ip.ip_address(address))
+                whole = [(base, base + width - 1)]
+                _, stats = verified.screen(v, whole, precise.Votes(whole, []),
+                                           precise.Votes([], whole))
+                self.assertIsNotNone(stats.get('disputed_sha256'))
+                split = [(base + width // 2, base + width - 1),
+                         (base, base + width // 2 - 1), (base, base + 7)]
+                self.assertEqual(verified.dispute_sha256(v, split), stats['disputed_sha256'])
+                self.assertNotEqual(verified.dispute_sha256(v, [(base + 1, base + width)]),
+                                    stats['disputed_sha256'])
+                self.assertEqual(verified.dispute_sha256(v, []),
+                                 hashlib.sha256(f'disputes-v1:ipv{v}\n'.encode('ascii')).hexdigest())
 
     def test_stale_or_incorrect_mmdb(self):
         meta = self.db.metadata()
