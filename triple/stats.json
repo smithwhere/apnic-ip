@@ -6,6 +6,10 @@
   ],
   "dbip_month": "2026-12",
   "geolite2_date": "2026-12-11",
+  "database_sha256": {
+    "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
+    "iplocate.zip": "62b22fb51992ca5a0114ca702b3b9e36c818a94b4d99e8fadfab869cb3f68ba4"
+  },
   "verified_sha256": {
     "ipv4.txt": "c369e2fcd72dc8c156568ff6296531369b68d7468162bfba3168a88e19b6e97b",
     "ipv6.txt": "18b87720425ef7fcfe31a7c38edee419a9ae1bf56c2cfd7e3a942716a0f189cd"
