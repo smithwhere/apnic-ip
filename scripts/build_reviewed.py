@@ -198,8 +198,10 @@ def visible(path: Path, targets: list[Span], *, min_peers=1):
             _, prefix, peers = line.split()
             first, length = prefix.split('/')
             bits = int(length)
-            total += bool(bits and int(peers) >= 1)
-            if not bits or int(peers) < min_peers:
+            if not bits or int(peers) < 1:
+                continue
+            total += 1
+            if int(peers) < min_peers:
                 continue
             lo = int(ip.IPv4Address(first))
             hi = lo | ((1 << (32 - bits)) - 1)

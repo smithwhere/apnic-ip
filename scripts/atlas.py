@@ -73,8 +73,9 @@ def records(tmp: Path, msm: int, now: int):
                     '--proto', '=https', '--retry', '2', '--max-time', '140',
                     '--connect-timeout', '15', '--max-filesize', str(384 * 1024**2),
                     '--output', str(path), url], check=True)
-    raw = json.loads(path.read_bytes())
-    rows = raw if isinstance(raw, list) else [x for group in raw.values() for x in group]
+    rows = json.loads(path.read_bytes())
+    if not isinstance(rows, list):
+        raise ValueError('Atlas 时间窗口响应格式异常')
     return rows
 
 
@@ -194,8 +195,8 @@ def beyond_envelope(here, r):
     return True
 
 
-def side(sample):
-    here, r = position(sample), radius(sample)
+def side(sample, margin=0):
+    here, r = position(sample), radius(sample) + margin
     # Deliberately conservative: a circle enclosing the mainland and small inland
     # circles. No inference near a border or from the country field alone.
     if sample.site.cc not in (None, '', 'CN'):
@@ -232,6 +233,22 @@ def verdict(samples):
     return outcome
 
 
+def separate(x, y):
+    return (x.probe != y.probe and x.site.asn != y.site.asn
+            and distance(position(x), position(y)) >= 25)
+
+
 def independent(samples):
-    return any(x.probe != y.probe and x.site.asn != y.site.asn and
-               distance(position(x), position(y)) >= 25 for x, y in combinations(samples, 2))
+    return any(separate(x, y) for x, y in combinations(samples, 2))
+
+
+def strong_outside(samples):
+    # Called only after verdict has ruled out incompatible paths and crowded IPs.
+    # Each of three distinct networks must exclude the mainland by another 500 km.
+    far = [s for s in samples if side(s, margin=500) == 'outside']
+    for i, x in enumerate(far):
+        for j in range(i + 1, len(far)):
+            y = far[j]
+            if separate(x, y) and any(separate(x, z) and separate(y, z) for z in far[j+1:]):
+                return True
+    return False

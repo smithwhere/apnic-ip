@@ -16,7 +16,7 @@ from .build_reviewed import Locations, correct, encode, mmdb_rows, region_rows, 
 from .build_routing import cidrs, intersect, merge, read_networks
 from .build_triple import digest
 
-AUDIT = 'cidr\taddresses\tdecision\treason\tcn_votes\tnon_cn_votes\tproviders\tatlas\tprobes\trouted'
+AUDIT = 'cidr\taddresses\tdecision\treason\tcn_votes\tnon_cn_votes\tproviders\tatlas\tprobes\trouted\tcn_registered_100_peers'
 EVIDENCE = 'ip\tmeasurement\tprobe\tasn\tprobe_cc\tunix_time\trtt_ms\tconstraint'
 
 
@@ -58,7 +58,7 @@ def locations(tmp, info, geo, scope):
             Locations(mmdb_rows(geo, scope), scope)]
 
 
-def choose(inside, providers, votes, signal, routed, registered=False):
+def choose(inside, providers, votes, signal, routed, registered=False, widespread=False):
     """An observed hop never changes any IP other than that exact hop."""
     abstain = 'keep' if inside else 'defer'
     countries = {cc for _, cc in providers}
@@ -72,20 +72,24 @@ def choose(inside, providers, votes, signal, routed, registered=False):
     cn = votes.count('CN')
     outside = 5 - cn - votes.count('?')
     if inside:
-        if cc == 'CN' or signal in ('mainland', 'near_cn'):
+        if cc == 'CN' or signal in ('mainland', 'near_cn', 'compatible'):
             return abstain, 'mainland_evidence'
+        if signal == 'outside_3' and outside >= 1:
+            return 'remove', 'three_distant_sites'
         if signal == 'outside' and outside >= 2:
             return 'remove', 'measured_outside'
         if cc and outside >= 3 and votes.count(cc) >= 2 and cc in votes[:2]:
             return 'remove', 'provider_outside'
     else:
-        if cc not in (None, 'CN') or signal in ('outside', 'near_outside'):
+        if cc not in (None, 'CN') or signal in ('outside', 'outside_3', 'near_outside'):
             return abstain, 'outside_evidence'
         if cn >= 3 and 'CN' in votes[:2]:
             if signal == 'mainland':
                 return 'add', 'measured_mainland'
             if cc == 'CN':
                 return 'add', 'provider_mainland'
+        if registered and cn == 5 and widespread:
+            return 'add', 'unanimous_registered_routed'
         if registered and cn == 5 and signal == 'compatible':
             return 'add', 'registered_five_and_observed'
     return abstain, 'insufficient_evidence'
@@ -93,19 +97,21 @@ def choose(inside, providers, votes, signal, routed, registered=False):
 
 def constraints(samples):
     result = atlas.verdict(samples)
-    if result in ('conflict', 'crowded', 'mainland', 'outside'):
+    if result == 'outside':
+        return 'outside_3' if atlas.strong_outside(samples) else 'outside'
+    if result in ('conflict', 'crowded', 'mainland'):
         return result
     sides = {atlas.side(x) for x in samples}
     if 'outside' in sides:
         return 'near_outside'
-    if 'mainland' in sides:
-        return 'near_cn'
     if result == 'uncertain' and any(x.site.cc == 'CN' and x.ms < 10 for x in samples):
         return 'compatible'
+    if 'mainland' in sides:
+        return 'near_cn'
     return result
 
 
-def candidates(base, pending, registered, claims, samples):
+def candidates(base, pending, registered, claims, samples, widespread=()):
     mainland = merge([r for (_, cc), spans in claims.items() if cc == 'CN' for r in spans])
     overseas = merge([r for (_, cc), spans in claims.items() if cc not in ('CN', '?') for r in spans])
     official = merge(intersect(base, overseas) + subtract(mainland, base))
@@ -117,7 +123,8 @@ def candidates(base, pending, registered, claims, samples):
     new = []
     for lo, hi in inside:
         for a in range(lo, hi + 1):
-            if any(atlas.side(x) == 'outside' for x in samples[a]) and constraints(samples[a]) == 'outside':
+            if (any(atlas.side(x) == 'outside' for x in samples[a])
+                    and atlas.verdict(samples[a]) == 'outside'):
                 new.append((a, a))
     for lo, hi in outside:
         for a in range(lo, hi + 1):
@@ -125,13 +132,13 @@ def candidates(base, pending, registered, claims, samples):
                 signal = constraints(samples[a])
                 if signal == 'mainland' or (signal == 'compatible' and intersect([(a, a)], registered)):
                     new.append((a, a))
-    scope = merge(pending + official + new)
+    scope = merge(pending + official + new + list(widespread))
     if size(scope) > size(base) // 100:
         raise ValueError('实测复核范围超过五库复核版 IPv4 的 1%')
     return scope
 
 
-def segments(scope, base, registered, routes, claims, samples):
+def segments(scope, base, registered, routes, claims, samples, widespread=()):
     """Split on every evidence boundary; a measured IP always forms a singleton."""
     marks = defaultdict(list)
     def mark(spans, key):
@@ -140,7 +147,7 @@ def segments(scope, base, registered, routes, claims, samples):
             marks[hi + 1].append((key, False))
 
     for ranges, label in [(scope, 'scope'), (base, 'inside'), (registered, 'registered'),
-                          (routes, 'routed')]:
+                          (routes, 'routed'), (widespread, 'widespread')]:
         mark(ranges, label)
     for source, spans in claims.items():
         mark(spans, source)
@@ -148,14 +155,15 @@ def segments(scope, base, registered, routes, claims, samples):
     for addr in samples:
         i = bisect_left(ends, addr)
         if i < len(scope) and scope[i][0] <= addr:
-            marks[addr]
-            marks[addr + 1]
+            marks.setdefault(addr, [])
+            marks.setdefault(addr + 1, [])
     state = set()
     prev = 0
     for start, updates in sorted(marks.items()):
         if 'scope' in state:
             providers = sorted(s for s in state if isinstance(s, tuple))
-            yield prev, start - 1, 'inside' in state, 'registered' in state, 'routed' in state, providers
+            yield (prev, start - 1, 'inside' in state, 'registered' in state, 'routed' in state,
+                   providers, 'widespread' in state)
         for key, begin in updates:
             if begin:
                 state.add(key)
@@ -166,13 +174,14 @@ def segments(scope, base, registered, routes, claims, samples):
         raise ValueError('未闭合的复核区间')
 
 
-def assess(scope, base, registered, routes, claims, samples, dbs):
+def assess(scope, base, registered, routes, claims, samples, dbs, widespread=()):
     by_action = defaultdict(list)
     reasons = Counter()
     signals = Counter()
     audit, evidence = [AUDIT], [EVIDENCE]
     multi = 0
-    for lo, hi, inside, reg, routed, providers in segments(scope, base, registered, routes, claims, samples):
+    parts = segments(scope, base, registered, routes, claims, samples, widespread)
+    for lo, hi, inside, reg, routed, providers, broad in parts:
         obs = sorted(samples.get(lo, []), key=lambda s: s.probe)
         signal = constraints(obs)
         if obs:
@@ -186,7 +195,7 @@ def assess(scope, base, registered, routes, claims, samples, dbs):
         while lo <= hi:
             votes, limits = zip(*(db.lookup(lo, hi) for db in dbs))
             last = min(limits)
-            action, reason = choose(inside, providers, votes, signal, routed, reg)
+            action, reason = choose(inside, providers, votes, signal, routed, reg, broad)
             by_action[action].append((lo, last))
             signals[signal] += last - lo + 1
             reasons[reason] += last - lo + 1
@@ -194,7 +203,7 @@ def assess(scope, base, registered, routes, claims, samples, dbs):
             other = len(votes) - cn - votes.count('?')
             for n in map(ip.IPv4Network, cidrs([(lo, last)], 4)):
                 audit.append(f'{n}\t{n.num_addresses}\t{action}\t{reason}\t{cn}\t{other}'
-                             f'\t{sources}\t{signal}\t{len(obs)}\t{int(routed)}')
+                             f'\t{sources}\t{signal}\t{len(obs)}\t{int(routed)}\t{int(broad)}')
             lo = last + 1
     if (sum(reasons.values()) != size(scope)
             or merge(by_action['keep'] + by_action['remove']) != intersect(scope, base)
@@ -210,10 +219,20 @@ def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None)
     registered = merge(read_networks(root / 'apnic/CN/ipv4.txt', 4)[4])
     if claims is None:
         claims = cloud.claims(tmp)
-    scope = candidates(base, pending, registered, claims, samples)
+    widespread = visible(tmp / 'ris4.gz', subtract(registered, base), min_peers=100)
+    scope = candidates(base, pending, registered, claims, samples, widespread)
     routes = visible(tmp / 'ris4.gz', scope)
     dbs = locations(tmp, info, geo, scope)
-    removed, added, counts, audit, evidence = assess(scope, base, registered, routes, claims, samples, dbs)
+    removed, added, counts, audit, evidence = assess(
+        scope, base, registered, routes, claims, samples, dbs, widespread)
+    counts['cn_registered_100_peers'] = size(widespread)
+    seen = merge([(a, a) for a in samples])
+    multi = merge([(a, a) for a, obs in samples.items() if atlas.independent(obs)])
+    counts['pending_observed'] = size(intersect(pending, seen))
+    counts['pending_multisite'] = size(intersect(pending, multi))
+    if (size(intersect(scope, seen)) != counts['observed']
+            or size(intersect(scope, multi)) != counts['multisite']):
+        raise ValueError('实测覆盖计数不一致')
     if size(removed) + size(added) > size(base) // 1000:
         raise ValueError('单次增删超过五库复核版的千分之一')
     v4, total = correct(base, removed, added)
@@ -226,7 +245,8 @@ def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None)
               'ris4.gz', 'aws.csv', 'hw.csv', 'zen.csv', 'cf.json', *cloud.FEEDS, 'azure.json',
               'probes.bz2', *(f'atlas-{m}.json' for m in atlas.TOPOLOGY)]
     stats = {'reviewed_sha256': source['sha256'], 'azure_week': week, 'atlas': meta,
-             'input_sha256': {key: digest(tmp / key) for key in inputs},
+             'input_sha256': {'apnic/CN/ipv4.txt': digest(root / 'apnic/CN/ipv4.txt'),
+                              **{key: digest(tmp / key) for key in inputs}},
              'ipv4': {'input_addresses': size(base), 'from_reviewed_pending': size(pending),
                       **counts, 'removed': size(removed), 'added': size(added),
                       'addresses': total, 'cidrs': len(v4)},

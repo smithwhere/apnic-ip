@@ -129,6 +129,8 @@ def summary(root):
     v = stats['ipv4']
     lines += ['', f"第八版对比五库复核版，剔除 {v['removed']:,} 个 IPv4，补入 {v['added']:,} 个。"
               f"多地观测覆盖 {v['multisite']:,} 个候选地址。IPv6 保持不变。",
+              f"五库保留或暂缓的 {v['from_reviewed_pending']:,} 个地址中，"
+              f"{v['pending_observed']:,} 个有回包记录，{v['pending_multisite']:,} 个有独立多地记录。",
               '', '[判定与来源](https://github.com/smithwhere/apnic-ip/blob/main/measured/NOTICE.md)']
     print(json.dumps(stats, indent=2))
     if path := os.environ.get('GITHUB_STEP_SUMMARY'):

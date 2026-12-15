@@ -1,3 +1,4 @@
+import gzip
 import ipaddress as ip
 import json
 import tempfile
@@ -41,6 +42,13 @@ class ObservationTests(unittest.TestCase):
         self.assertEqual(m.constraints(FAR + INLAND), 'conflict')
         self.assertEqual(m.constraints([sample()]*129), 'crowded')
 
+    def test_strong_evidence_needs_three_networks_and_locations(self):
+        self.assertEqual(m.constraints(FAR + [sample(asn=16, probe=8, lon=12)]), 'outside_3')
+        self.assertEqual(m.constraints(FAR + [sample(asn=44, probe=8, lon=12)]), 'outside')
+        self.assertEqual(m.constraints(FAR + [sample(asn=16, probe=8, lon=11)]), 'outside')
+        self.assertEqual(m.constraints(FAR + [sample(asn=16, probe=8, lon=12, ms=25)]), 'outside')
+        self.assertEqual(m.constraints(FAR + [sample(asn=16, probe=8, lon=-100)]), 'conflict')
+
     def test_guard_band_and_slow_replies(self):
         self.assertEqual(atlas.side(sample(22.3, 114.1, 'HK', ms=0.3)), 'uncertain')
         self.assertEqual(atlas.side(sample(22.5, 114.1, 'CN', ms=0.5)), 'uncertain')
@@ -82,6 +90,16 @@ class ObservationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'SHA-256'):
                 atlas.history(path, places, 12000, seen)
 
+    def test_ris_density_is_independent_of_geolocation(self):
+        with tempfile.TemporaryDirectory() as t, patch('scripts.build_reviewed.guard_counts'):
+            path = Path(t) / 'table.gz'
+            with gzip.open(path, 'wt') as f:
+                f.write('1 0.0.0.0/0 600\n2 1.2.0.0/24 99\n3 1.2.0.64/26 100\n% End of dump\n')
+            lo = int(ip.IPv4Address('1.2.0.0'))
+            scope = [(lo, lo+511)]
+            self.assertEqual(m.visible(path, scope), [(lo, lo+255)])
+            self.assertEqual(m.visible(path, scope, min_peers=100), [(lo+64, lo+127)])
+
     def test_azure_region_only(self):
         with tempfile.TemporaryDirectory() as t:
             path = Path(t) / 'azure.json'
@@ -111,6 +129,26 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(m.choose(True, [], ('?',)*5, 'outside', True)[0], 'keep')
         self.assertEqual(m.choose(False, [], ('CN',)*5, 'compatible', True, True)[0], 'add')
         self.assertEqual(m.choose(False, [], ('CN',)*5, 'compatible', True, False)[0], 'defer')
+
+    def test_unanimity_and_three_site_checks(self):
+        cn = ('CN',)*5
+        mixed = ('CN',)*4 + ('JP',)
+        for reg, broad, signal, vendors, votes in (
+            (False, True, 'unseen', [], cn), (True, False, 'unseen', [], cn),
+            (True, True, 'outside_3', [], cn), (True, True, 'near_outside', [], cn),
+            (True, True, 'unseen', [('a','HK')], cn), (True, True, 'unseen', [], mixed)):
+            self.assertEqual(m.choose(False, vendors, votes, signal, True, reg, broad)[0], 'defer')
+        self.assertEqual(m.choose(False, [], cn, 'unseen', True, True, True)[0], 'add')
+        self.assertEqual(m.choose(True, [], mixed, 'outside_3', True)[0], 'remove')
+        self.assertEqual(m.choose(True, [], cn, 'outside_3', True)[0], 'keep')
+        self.assertEqual(m.choose(True, [], mixed, 'outside', True)[0], 'keep')
+        self.assertEqual(m.choose(True, [('hw','CN')], mixed, 'outside_3', True)[0], 'keep')
+
+    def test_split_registration_route_boundaries(self):
+        scope = [(20, 25)]
+        sources = [Locations([(4, 20, 25, 'CN')], scope)]*5
+        _, adds, *_ = m.assess(scope, [], scope, scope, {}, {}, sources, [(21, 23)])
+        self.assertEqual(adds, [(21, 23)])
 
     def test_measurements_and_partial_provider_overlap(self):
         base, scope = [(10, 19)], [(10, 29)]
@@ -161,7 +199,7 @@ class PublicationTests(unittest.TestCase):
             samples = {lo+1: FAR, new+1: INLAND}
             def build():
                 with patch.object(precise, 'guard_counts'), patch.object(cloud, 'claims', return_value={}), \
-                        patch.object(m, 'visible', return_value=spans), patch.object(m, 'locations', return_value=dbs):
+                        patch.object(m, 'visible', side_effect=[[], spans]), patch.object(m, 'locations', return_value=dbs):
                     return m.build(root, root, None, None, samples, {}, '2026-12-07')
             s = build()
             self.assertEqual((dst / 'removed.txt').read_text(), '1.2.3.1/32\n')
