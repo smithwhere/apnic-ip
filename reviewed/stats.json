@@ -15,6 +15,11 @@
     "ipinfo": "2026-12-14",
     "geolite2": "2026-12-11"
   },
+  "database_sha256": {
+    "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
+    "iplocate.zip": "62b22fb51992ca5a0114ca702b3b9e36c818a94b4d99e8fadfab869cb3f68ba4"
+  },
+  "geolite2_sha256": "77823b0aec653cbd3fe88dc234524c2468430593b6874023e44db83252d08dac",
   "candidate_sha256": {
     "suspected_outside": "4c0b158da22b677fe90de6ef6c18ea44cdbe2c7b4703a95c0e5585c337a153ae",
     "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"

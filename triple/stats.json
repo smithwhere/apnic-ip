@@ -10,6 +10,7 @@
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
     "iplocate.zip": "62b22fb51992ca5a0114ca702b3b9e36c818a94b4d99e8fadfab869cb3f68ba4"
   },
+  "geolite2_sha256": "77823b0aec653cbd3fe88dc234524c2468430593b6874023e44db83252d08dac",
   "verified_sha256": {
     "ipv4.txt": "f847ec989d020d9648bff41fcee1ec1b58a6b67d667c01ca5f269beb2cac171e",
     "ipv6.txt": "18b87720425ef7fcfe31a7c38edee419a9ae1bf56c2cfd7e3a942716a0f189cd"
