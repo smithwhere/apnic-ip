@@ -5,31 +5,31 @@
     "IPLocate IP to Country"
   ],
   "sha256": {
-    "ipv4.txt": "c1ae85c811eeb35575cc1481e573a22eaab6f4ccccdea9289d192f3609120c4d",
+    "ipv4.txt": "51c08633b5ea181bb8accce277cc46be92a200b22cf7f9b55a770ec21363d49e",
     "ipv6.txt": "0fb81af3691fd41e12686059154041f71070a271571a7538fbc6933f0f34967c",
-    "CN.list": "4994bda0eb109d3b22d19297b9b564631eae0d2038d01b7e51dd99de530d78b2"
+    "CN.list": "0d0d8c7a6f99d8cbfcd217c96c5f7daa3be6483dd08504fed8121dae09184675"
   },
   "ipv4": {
-    "cidrs": 4199,
-    "baseline_addresses": 285194365,
-    "enhanced_addresses": 286511616,
-    "candidate_addresses": 1317251,
+    "cidrs": 4204,
+    "baseline_addresses": 285185917,
+    "enhanced_addresses": 286501376,
+    "candidate_addresses": 1315459,
     "excluded_addresses": 703864,
-    "retained_extra_addresses": 613387,
-    "retained_with_cn": 613387,
+    "retained_extra_addresses": 611595,
+    "retained_with_cn": 611595,
     "retained_uncertain": 0,
-    "addresses": 285807752
+    "addresses": 285797512
   },
   "ipv6": {
     "cidrs": 1522,
-    "baseline_addresses": "2028731566641283051206404388945920",
+    "baseline_addresses": "2023423279752827340587636944273408",
     "enhanced_addresses": "2039551563948009386865908737114112",
-    "candidate_addresses": "10819997306726335659504348168192",
+    "candidate_addresses": "16128284195182046278271792840704",
     "excluded_addresses": "6633055602105565689790716706816",
-    "retained_extra_addresses": "4186941704620769969713631461376",
-    "retained_with_cn": "4186941704620769969713631461376",
+    "retained_extra_addresses": "9495228593076480588481076133888",
+    "retained_with_cn": "9495228593076480588481076133888",
     "retained_uncertain": "0",
     "addresses": "2032918508345903821176118020407296"
   },
-  "total_rules": 5721
+  "total_rules": 5726
 }

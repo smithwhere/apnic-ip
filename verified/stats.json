@@ -9,25 +9,25 @@
     "iplocate.zip": "62b22fb51992ca5a0114ca702b3b9e36c818a94b4d99e8fadfab869cb3f68ba4"
   },
   "precise_sha256": {
-    "ipv4.txt": "c1ae85c811eeb35575cc1481e573a22eaab6f4ccccdea9289d192f3609120c4d",
+    "ipv4.txt": "51c08633b5ea181bb8accce277cc46be92a200b22cf7f9b55a770ec21363d49e",
     "ipv6.txt": "0fb81af3691fd41e12686059154041f71070a271571a7538fbc6933f0f34967c"
   },
   "sha256": {
-    "ipv4.txt": "c369e2fcd72dc8c156568ff6296531369b68d7468162bfba3168a88e19b6e97b",
+    "ipv4.txt": "f847ec989d020d9648bff41fcee1ec1b58a6b67d667c01ca5f269beb2cac171e",
     "ipv6.txt": "18b87720425ef7fcfe31a7c38edee419a9ae1bf56c2cfd7e3a942716a0f189cd",
-    "CN.list": "ef6fea34336cc9556f89b3c8a1bdbb9d3e6a23f4aca649962eb5a48e24d4e1f0"
+    "CN.list": "25192effbfa84a16b1a7a192a6f882c7ce7e20a762a5bbcc1f1d10e5ce9bf004"
   },
   "ipv4": {
-    "input_cidrs": 4199,
+    "input_cidrs": 4204,
     "excluded_cidrs": 28,
     "cidrs": 4221,
-    "disputed_sha256": "1f8bde99f4e5a4670a9c417394803b01a6b23b56380d5ca41a1787001dfce79d",
-    "input_addresses": 285807752,
+    "disputed_sha256": "a2dcbe9253a8262a83fd95fef1e801d5da8b5979e3ae8b87bf6cc1322ef9a45b",
+    "input_addresses": 285797512,
     "excluded_addresses": 15940,
-    "retained_both_cn": 284848581,
-    "retained_disputed": 943231,
+    "retained_both_cn": 284844485,
+    "retained_disputed": 937087,
     "retained_uncertain": 0,
-    "addresses": 285791812
+    "addresses": 285781572
   },
   "ipv6": {
     "input_cidrs": 1522,

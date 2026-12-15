@@ -1,6 +1,6 @@
 {
   "triple_sha256": {
-    "ipv4.txt": "724440243d9640cac4621d06423d9a0f9083c37000462a6fd251ea69492d3022",
+    "ipv4.txt": "fe7c41b5c193866eaa11324ab63dbed6f78b4e39dbba85815a215d25b3cb849b",
     "ipv6.txt": "b768c8bdee9278c33ebf7fcfccf5db77bac925dc6d0406a4c37a2163ce5db22b"
   },
   "geoip": [
@@ -20,15 +20,15 @@
     "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"
   },
   "ipv4": {
-    "input_addresses": 285670588,
+    "input_addresses": 285661628,
     "suspected_outside": 30128,
     "removed": 5124,
     "kept": 25004,
     "missing": 1630,
     "added": 1614,
     "deferred": 16,
-    "addresses": 285667078,
-    "cidrs": 4277,
+    "addresses": 285658118,
+    "cidrs": 4269,
     "reasons": {
       "same_non_cn_region": 5124,
       "no_third_match": 7365,
@@ -42,11 +42,11 @@
     "addresses": "2032672356541828213580229198741498",
     "cidrs": 1751
   },
-  "total_rules": 6028,
+  "total_rules": 6020,
   "sha256": {
-    "ipv4.txt": "9f90d9b52ae41c7639b630a5795c25b049746b5482e755014fb1e53043ef4c13",
+    "ipv4.txt": "59d8e69944f037b1d21d0355cd95b17695a3c3dc9baca156b84329864756b82f",
     "ipv6.txt": "b768c8bdee9278c33ebf7fcfccf5db77bac925dc6d0406a4c37a2163ce5db22b",
-    "CN.list": "6394ee1119d58c458512ffd900bdf9fa3fba66d6bdb363f438d412f20d672bcf",
+    "CN.list": "29f7cf652fe83961fac2a7cb5d8c7c94e1bb500675e4622e090328a51d943de1",
     "removed.txt": "45e73a3c07632d6e2c1a3af7b6dd04018907484538a582d22e3ecf8bba79bae8",
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
     "audit.tsv": "47b383a14f9d5da7f35780cd2ca2aca99cea1b1609250eb8b7e0408f0eb5370c"
