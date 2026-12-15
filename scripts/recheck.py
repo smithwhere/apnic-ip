@@ -187,4 +187,4 @@ def finalize(folder, tmp, groups, generated_at):
     data['input_sha256'].update({p: digest(tmp / p) for p in (*INPUTS, 'asn.tsv.gz')})
     data['input_sha256']['measured/priority.tsv'] = digest(TARGETS)
     data['sha256']['recheck.tsv'] = digest(folder / 'recheck.tsv')
-    path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8')
+    path.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8', newline="\n")

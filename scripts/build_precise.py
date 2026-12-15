@@ -38,6 +38,23 @@ ZW
 GeoRow = tuple[int, int, int, str]  # family, inclusive start, inclusive end, country code
 
 
+MIN_CIDRS = {4: 1500, 6: 300}
+
+
+def guard_coverage(v: int, current: int, reference: int, label: str) -> None:
+    """Apply the enhanced edition's 10% safety margin to whole-list comparisons."""
+    if current * 10 < reference * 9:
+        raise ValueError(f'{label} IPv{v} 覆盖地址数下降超过 10% ({reference} -> {current})')
+
+
+def guard_screen(v: int, source: list[Span], selected: list[Span]) -> None:
+    # A complete input always contains at least MIN_CIDRS[v] addresses (even all /32 or /128).
+    # screen() also operates on smaller, isolated slices where a local majority can be excluded.
+    total = size(source)
+    if total >= MIN_CIDRS[v]:
+        guard_coverage(v, size(selected), total, '核验后相对上游')
+
+
 class Votes(NamedTuple):
     cn: list[Span]
     outside: list[Span]
@@ -119,7 +136,7 @@ def read_input(root: Path, folder: str, v: int) -> list[Span]:
     if hashlib.sha256(path.read_bytes()).hexdigest() != stats['sha256'][path.name]:
         raise ValueError(f'{folder}/{path.name} 的 SHA-256 与发布记录不符')
     ranges = read_networks(path, v)[v]
-    guard_counts(f'{folder} IPv{v}', len(ranges), 1500 if v == 4 else 300)
+    guard_counts(f'{folder} IPv{v}', len(ranges), MIN_CIDRS[v])
     return merge(ranges)
 
 
@@ -173,7 +190,7 @@ def build(root: Path, tmp: Path, month: str) -> dict:
         data = ('\n'.join(lines) + '\n').encode('ascii')
         (out / name).write_bytes(data)
         stats['sha256'][name] = hashlib.sha256(data).hexdigest()
-    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8')
+    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8', newline="\n")
     return stats
 
 

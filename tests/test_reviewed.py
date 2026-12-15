@@ -71,7 +71,6 @@ class ReviewBuildTests(unittest.TestCase):
         (src / 'ipv6.txt').write_text('2400:3200::/32\n')
         stats = {'sha256': {p.name: review.digest(p) for p in src.glob('*.txt')},
                  'ipv4': {'addresses': 65536}, 'dbip_month': '2026-12'}
-        (src / 'stats.json').write_text(json.dumps(stats))
         (root / 'aws.csv').write_text('1.2.0.0/27,CN,CN-BJ,,\n1.3.0.0/24,CN,CN-NX,,\n')
         (root / 'hw.csv').write_text('1.3.0.32/27,CN,CN-HK,,\n')
         (root / 'zen.csv').write_text('1.5.0.0/24,US,US-CA,,\n')
@@ -91,6 +90,11 @@ class ReviewBuildTests(unittest.TestCase):
             z.writestr('data.csv', 'network,country_code\n1.2.0.0/24,CN\n1.3.0.0/26,CN\n1.3.0.64/26,US\n')
         self.changed = False
         self.now = int(datetime.now(timezone.utc).timestamp())
+        (root / 'country.mmdb').write_bytes(b'geo database')
+        stats.update(database_sha256=review.database_sha256(root),
+                     geolite2_sha256=review.digest(root / 'country.mmdb'),
+                     geolite2_date=datetime.fromtimestamp(self.now, timezone.utc).date().isoformat())
+        (src / 'stats.json').write_text(json.dumps(stats))
         self.info = SimpleNamespace(
             metadata=lambda: SimpleNamespace(database_type='ipinfo bundle_location_lite.mmdb',
                                              ip_version=6, build_epoch=self.now),
@@ -134,6 +138,35 @@ class ReviewBuildTests(unittest.TestCase):
         (self.root / 'aws.csv').write_text('1.3.0.0/24,CN,CN-HK,,\n')
         self.assertEqual(self.build()['ipv4']['added'], 0)
         self.assertEqual((self.dst / 'ipv4.txt').read_bytes(), (self.src / 'ipv4.txt').read_bytes())
+
+    def test_changed_or_missing_database_hash_aborts_review(self):
+        self.build()
+        before = self.snapshot(self.dst)
+        for name in ('country.mmdb', 'dbip.csv.gz', 'iplocate.zip'):
+            path = self.root / name
+            data = path.read_bytes()
+            with self.subTest(name=name):
+                path.write_bytes(data + b'x')
+                with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                    self.build()
+                self.assertEqual(before, self.snapshot(self.dst))
+                path.write_bytes(data)
+        path = self.src / 'stats.json'
+        stats = json.loads(path.read_bytes())
+        del stats['geolite2_sha256']
+        path.write_text(json.dumps(stats))
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.build()
+
+    def test_shared_vendor_parser_accepts_short_rows_and_rejects_conflicts(self):
+        path = self.root / 'aws.csv'
+        path.write_text('prefix,country,region\n1.3.0.0/24, cn , cn-nx \n'
+                        '1.3.0.0/27,US\n1.3.0.64/27,US,JP-13\n1.3.0.96/27,CN\n')
+        self.assertEqual([cc for _, cc in review.geofeed(path, 2)], ['CN','US','?','?'])
+        with patch.object(review, 'guard_counts'):
+            protected, clean = review.operators(self.root)
+        self.assertIn((int(ip.IPv4Address('1.3.0.0')),int(ip.IPv4Address('1.3.0.255'))),protected)
+        self.assertIn((int(ip.IPv4Address('1.3.0.128')),int(ip.IPv4Address('1.3.0.255'))),clean)
 
     def test_invalid_sources_preserve_last_release(self):
         self.build()

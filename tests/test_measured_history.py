@@ -98,7 +98,7 @@ class MeasuredHistoryTests(unittest.TestCase):
     def test_103_then_52_with_three_overlapping_probes_keeps_152_across_rounds(self):
         later = [1, 2, 3, *range(104, 153)]
         observations, decisions, membership = [], [], []
-        for now, rows in ((START + 1000, traces(range(1, 104))),
+        for now, rows in ((START + 1900, traces(range(1, 104))),
                           (START + 7200, traces(later, START + 6000)),
                           (START + 7800, traces(later, START + 6000))):
             observed, audit, _ = self.round(now, rows)
@@ -116,7 +116,7 @@ class MeasuredHistoryTests(unittest.TestCase):
         self.assertEqual(sum(int(row['unix_time']) == START for row in observed), 100)
 
     def test_128_probes_can_remove_but_129_abstain_without_erasing_evidence(self):
-        observed, audit, _ = self.round(START + 1000, traces(range(1, 129)))
+        observed, audit, _ = self.round(START + 1900, traces(range(1, 129)))
         self.assertEqual(len(observed), 128)
         self.assertEqual(audit[TARGET + '/32']['decision'], 'remove')
         observed, audit, _ = self.round(START + 7200, traces([129], START + 6000))
@@ -126,7 +126,7 @@ class MeasuredHistoryTests(unittest.TestCase):
         self.assertTrue(self.listed())
 
     def test_72_hour_boundary_keeps_original_timestamp_then_expires_to_baseline(self):
-        self.round(START + 1000, traces([1, 2, 3]))
+        self.round(START + 1900, traces([1, 2, 3]))
         observed, audit, _ = self.round(START + 72 * 3600)
         self.assertEqual(len(observed), 3)
         self.assertEqual({int(row['unix_time']) for row in observed}, {START})
@@ -138,7 +138,7 @@ class MeasuredHistoryTests(unittest.TestCase):
         self.assertEqual((self.previous / 'ipv4.txt').read_bytes(), b'118.85.0.0/16\n')
 
     def test_fresh_uncertain_samples_replace_outside_samples_and_remain_auditable(self):
-        self.round(START + 1000, traces([1, 2, 3]))
+        self.round(START + 1900, traces([1, 2, 3]))
         self.assertFalse(self.listed())
         observed, audit, meta = self.round(START + 7200, traces([1, 2, 3], START + 6000, 200))
         self.assertEqual(meta['reused_samples'], 0)
@@ -153,7 +153,7 @@ class MeasuredHistoryTests(unittest.TestCase):
         self.assertEqual(meta['reused_samples'], 3)
 
     def test_one_remaining_valid_probe_is_retained_without_reusing_old_removal(self):
-        self.round(START + 1000, traces([1, 2, 3]))
+        self.round(START + 1900, traces([1, 2, 3]))
         self.sites = {1: self.sites[1]}
         observed, audit, _ = self.round(START + 7200)
         self.assertEqual([int(row['probe']) for row in observed], [1])
@@ -162,7 +162,7 @@ class MeasuredHistoryTests(unittest.TestCase):
         self.assertTrue(self.listed())
 
     def test_changed_reviewed_membership_reassesses_retained_address(self):
-        self.round(START + 1000, traces([1, 2, 3]))
+        self.round(START + 1900, traces([1, 2, 3]))
         self.set_baseline('118.86.0.0/16')
         observed, audit, _ = self.round(START + 7200)
         self.assertEqual(len(observed), 3)
@@ -174,7 +174,7 @@ class MeasuredHistoryTests(unittest.TestCase):
     def test_retained_addresses_obey_one_percent_scope_guard(self):
         addresses = [f'118.85.205.{n}' for n in range(81, 87)]
         rows = [row for address in addresses for row in traces([1, 2, 3], address=address)]
-        self.round(START + 1000, rows)
+        self.round(START + 1900, rows)
         self.set_baseline('118.85.205.0/24')
         before = {p.name: p.read_bytes() for p in self.previous.iterdir()}
         rows = [row for address in addresses
@@ -184,7 +184,7 @@ class MeasuredHistoryTests(unittest.TestCase):
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.previous.iterdir()})
 
     def test_corrupt_ledger_is_rejected_before_any_published_output_changes(self):
-        self.round(START + 1000, traces([1, 2, 3]))
+        self.round(START + 1900, traces([1, 2, 3]))
         samples, meta = self.collect(START + 7200)
         ledger = self.previous / 'observations.tsv'
         ledger.write_bytes(ledger.read_bytes().replace(b'118.85.205.81', b'118.85.205.82'))
@@ -192,3 +192,58 @@ class MeasuredHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             self.build(samples, meta)
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.previous.iterdir()})
+
+    def test_first_crowded_window_then_three_repeated_sites(self):
+        first, audit, _ = self.round(START + 1900, traces(range(1, 130)))
+        self.assertEqual(len(first), 129)
+        self.assertEqual(audit[TARGET+'/32']['atlas'], 'crowded')
+        obs, audit, _ = self.round(START + 7200, traces([1, 2, 3], START + 6000))
+        self.assertEqual(len(obs), 129)
+        self.assertEqual(audit[TARGET+'/32']['decision'], 'keep')
+        self.assertTrue(self.listed())
+        obs, audit, _ = self.round(START + atlas.MAX_AGE + 1)
+        self.assertEqual(len(obs), 3)
+        self.assertEqual(audit[TARGET+'/32']['decision'], 'remove')
+
+    def test_first_incompatible_samples_are_auditable(self):
+        self.sites[4] = atlas.Site(65004, 33, 111, 'CN')
+        obs, audit, _ = self.round(START + 1900, traces([1, 2, 3, 4]))
+        self.assertEqual(audit[TARGET+'/32']['atlas'], 'conflict')
+        obs, audit, _ = self.round(START + 7200, traces([1, 2, 3], START + 6000))
+        self.assertEqual(len(obs), 4)
+        self.assertTrue(self.listed())
+
+    def test_missing_country_cannot_silently_drop_the_129th_probe(self):
+        self.sites[129] = atlas.Site(64629, 50, 10, None)
+        self.round(START + 1900, traces(range(1, 129)))
+        first, _, _ = self.round(START + 7200, traces([129], START + 6000))
+        after, audit, _ = self.round(START + 14400)
+        self.assertEqual(len(after), 129)
+        self.assertEqual(after, first)
+        self.assertEqual(after[-1]['constraint'], 'uncertain')
+        self.assertEqual(audit[TARGET+'/32']['decision'], 'keep')
+
+    def test_only_half_open_main_window_counts(self):
+        now = START + 7200
+        end = (now // 900 - 1) * 900
+        rows = [traces([p], ts)[0] for p, ts in enumerate(
+            [end-1801, end-1800, end-1, end, end+1, now-43200, None], 1)]
+        samples, meta = self.collect(now, rows)
+        self.assertEqual(meta['repeated_hops_by_measurement']['5051'], 2)
+        self.assertEqual({s.probe for s in samples[int(ip.IPv4Address(TARGET))]}, {2,3})
+
+    def test_recovery_revalidates_and_never_replaces_fresh_evidence(self):
+        import shutil
+        self.round(START + 1900, traces([1, 2, 3, 4]))
+        backup = self.root / 'backup'
+        shutil.copytree(self.previous, backup)
+        self.round(START + atlas.MAX_AGE + 1)
+        backup.rename(self.previous / 'backfill')
+        self.sites.pop(4)
+        obs, audit, _ = self.round(START + 7200, traces([1], START + 6000, 200))
+        self.assertEqual([(x['probe'], x['rtt_ms']) for x in obs],
+                         [('1', 200), ('2', 2), ('3', 2)])
+        self.assertEqual(audit[TARGET+'/32']['decision'], 'keep')
+        (self.previous/'backfill'/'observations.tsv').write_bytes(b'broken')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            self.collect(START + 8000)

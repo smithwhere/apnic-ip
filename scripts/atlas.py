@@ -28,7 +28,7 @@ class Site(NamedTuple):
     asn: int
     lat: float
     lon: float
-    cc: str
+    cc: str | None
 
 
 class Sample(NamedTuple):
@@ -59,7 +59,7 @@ def probes(tmp: Path, now: int):
                     or lat is None or lon is None or not (-90 <= lat <= 90 and -180 <= lon <= 180)
                     or (not lat and not lon) or 'system-auto-geoip' in p.get('tags', [])):
                 continue
-            places[p['id']] = Site(p['asn_v4'], lat, lon, p['country_code'])
+            places[p['id']] = Site(p['asn_v4'], lat, lon, p.get('country_code'))
     print('Atlas probe snapshot', day, len(places), flush=True)
     guard_counts('可定位的 Atlas 探针', len(places), 1000)
     return day.isoformat(), places
@@ -79,9 +79,12 @@ def records(tmp: Path, msm: int, now: int):
     return rows
 
 
-def replies(row, places, now, msm):
+def replies(row, places, now, msm, *, window_end=None):
     probe = row.get('prb_id')
     ts = row.get('timestamp', 0)
+    end = now if window_end is None else window_end
+    if type(ts) is not int or not end - 1800 <= ts < end:
+        return
     if (probe not in places or row.get('af') != 4 or row.get('msm_id') != msm
             or row.get('type') != 'traceroute' or not 0 <= now - ts <= 86400):
         return
@@ -100,15 +103,23 @@ def replies(row, places, now, msm):
 
 
 def history_rows(folder):
-    """Read the checksum-verified ledger; callers must validate sample eligibility."""
-    if not folder or not (folder / 'stats.json').exists():
+    """Prefer the last release. A verified older ledger may fill missing probe IDs."""
+    if not folder:
         return
+    if (folder / 'stats.json').exists():
+        yield from ledger(folder)
+    recovery = folder / 'backfill'
+    if recovery.is_dir():
+        yield from ledger(recovery)
+
+
+def ledger(folder):
     path = folder / 'observations.tsv'
     expected = json.loads((folder / 'stats.json').read_bytes())['sha256'][path.name]
-    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected:
         raise ValueError('历史观测记录 SHA-256 校验失败')
-    with path.open(encoding='ascii') as data:
-        yield from csv.DictReader(data, delimiter='\t')
+    yield from csv.DictReader(data.decode('ascii').splitlines(), delimiter='\t')
 
 
 def history(folder, places, now, seen):
@@ -117,8 +128,10 @@ def history(folder, places, now, seen):
     for row in history_rows(folder):
         probe, ts = int(row['probe']), int(row['unix_time'])
         site = places.get(probe)
+        # Legacy ledgers wrote a missing country as the literal string "None".
+        cc = '' if row['probe_cc'] == 'None' else row['probe_cc']
         if (not site or not 0 <= now - ts <= MAX_AGE or site.asn != int(row['asn'])
-                or site.cc != row['probe_cc']):
+                or (site.cc or '') != cc):
             continue
         sample = Sample(site, probe, int(row['measurement']), ts, float(row['rtt_ms']))
         if (sample.msm not in TOPOLOGY or not 0 < sample.ms < 1000
@@ -143,7 +156,7 @@ def collect(tmp: Path, now=None, previous=None, *, priority=()):
         rows = records(tmp, msm, end)
         total = 0
         for row in rows:
-            for addr, sample in replies(row, places, now, msm):
+            for addr, sample in replies(row, places, now, msm, window_end=end):
                 used.add(sample.probe)
                 total += 1
                 best = seen[addr].get(sample.probe)
@@ -168,9 +181,7 @@ def collect(tmp: Path, now=None, previous=None, *, priority=()):
             rows = records(earlier, msm, then)
             valid = 0
             for row in rows:
-                if not then-1800 <= row.get('timestamp', 0) < then:
-                    continue
-                for addr, sample in replies(row, places, now, msm):
+                for addr, sample in replies(row, places, now, msm, window_end=then):
                     valid += 1
                     if addr not in focus:
                         continue
@@ -186,6 +197,9 @@ def collect(tmp: Path, now=None, previous=None, *, priority=()):
         for addr, values in additional.items():
             retained -= len(values.keys() & seen[addr].keys())
             seen[addr].update(values)
+    if previous and (previous / 'backfill').is_dir():
+        extra['backfill_sha256'] = hashlib.sha256((previous / 'backfill/observations.tsv').read_bytes()).hexdigest()
+        print('Atlas checked recovery ledger', extra['backfill_sha256'], flush=True)
     public = {}
     for address, samples in seen.items():
         a = ip.IPv4Address(address)

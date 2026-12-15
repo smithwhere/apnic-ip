@@ -50,6 +50,7 @@ class TripleTests(unittest.TestCase):
         self.src.mkdir()
         self.out = self.root / 'triple'
         self.db = Database()
+        (self.root / 'country.mmdb').write_bytes(b'geolite-fixture')
         stats = {'sha256': {}}
         rows = []
         locations = []
@@ -147,7 +148,9 @@ class TripleTests(unittest.TestCase):
                     for name in ('dbip.csv.gz', 'iplocate.zip')}
         stats = json.loads((self.src / 'stats.json').read_text())
         self.assertEqual(stats.get('database_sha256'), expected)
-        self.assertEqual(self.build().get('database_sha256'), expected)
+        published = self.build()
+        self.assertEqual(published.get('database_sha256'), expected)
+        self.assertEqual(published['geolite2_sha256'], triple.digest(self.root/'country.mmdb'))
 
     def test_database_byte_drift_preserves_previous_output(self):
         self.build()
@@ -258,7 +261,7 @@ class TripleTests(unittest.TestCase):
             info = tarfile.TarInfo('GeoLite2-Country_20261211/GeoLite2-Country.mmdb')
             info.size = 4
             archive.addfile(info, io.BytesIO(b'test'))
-        out = self.root / 'country.mmdb'
+        out = self.root / 'unpacked.mmdb'
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             triple.unpack(path, '0'*64, out)
         self.assertFalse(out.exists())

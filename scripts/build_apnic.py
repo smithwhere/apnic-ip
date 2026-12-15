@@ -52,6 +52,6 @@ def build(root: Path, source: Path):
         folder.mkdir(parents=True, exist_ok=True)
         for kind, ranges in families.items():
             path = folder / f"{kind}.txt"
-            path.write_text("".join(f"{net}\n" for net in sorted(ranges)), encoding="ascii")
+            path.write_text("".join(f"{net}\n" for net in sorted(ranges)), encoding="ascii", newline="\n")
             print(f"{path} · {len(ranges)}")
     return header[2]

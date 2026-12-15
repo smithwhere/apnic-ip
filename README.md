@@ -2,7 +2,7 @@
 
 [![八版每日更新](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml)
 
-八个版本每天按北京时间 12:15 的计划统一更新。大陆直连口径排除港澳台。请按用途选择一个订阅，旧规则可能把新版剔除的地址重新匹配为直连。
+八个版本每天按北京时间 12:15 的计划统一更新。大陆直连口径排除港澳台。所有订阅仅包含 IPv4 和 IPv6 网段，不含域名规则。请按用途选择一个订阅，旧规则可能把新版剔除的地址重新匹配为直连。
 
 | 版本 | 用途 | 订阅或数据 |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | 5 · 全量核验版 | 核对精准版的全部 IP | [纯 IP](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/verified/CN.list) |
 | 4 · 精准版 | 仅核对增强版新增的地址 | [纯 IP](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/precise/CN.list) |
 | 3 · 增强版 | 多个路由来源合并，优先覆盖 | [纯 IP](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.list) |
-| 2 · 综合版 | 同时匹配域名与双栈 IP | [域名与 IP](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/CN.list) |
+| 2 · 综合版 | BGP 范围与 APNIC 或 DB-IP 交叉核对 | [纯 IP](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/CN.list) |
 | 1 · APNIC 原始分配版 | 按登记地区查阅资源分配 | [CN](apnic/CN/) · [ALL](apnic/ALL/) |
 
 ## 多地实测版 · 仅 IPv4 与 IPv6
@@ -81,7 +81,7 @@ RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/triple/CN.li
 
 **[订阅纯 IP 规则集](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/verified/CN.list)**　|　[IPv4 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/verified/ipv4.txt)　|　[IPv6 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/verified/ipv6.txt)　|　[统计与校验值](verified/stats.json)
 
-每天从同批精准版的完整 IPv4 和 IPv6 列表重新计算，包含原综合版覆盖的地址。只输出 `IP-CIDR` 和 `IP-CIDR6`，不读取域名规则。
+每天从同批精准版的完整 IPv4 和 IPv6 列表重新计算，包含综合版覆盖的地址。只输出 `IP-CIDR` 和 `IP-CIDR6`，不读取域名规则。
 
 在 Shadowrocket 的 `[Rule]` 中使用下面一行替换旧版国内直连订阅，放在自定义例外之后、`FINAL` 之前。若同时启用旧版，已剔除的 IP 仍可能被旧规则匹配。
 
@@ -126,7 +126,7 @@ RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/precise/CN.l
 
 **[订阅纯 IP 规则集](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.list)**　|　[IPv4 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/ipv4.txt)　|　[IPv6 文本](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/ipv6.txt)　|　[覆盖统计与校验值](enhanced/stats.json)
 
-增强版只含 `IP-CIDR` 和 `IP-CIDR6`。在 Shadowrocket 已有的 `[Rule]` 中加入下面这一行，放在自定义例外之后、`FINAL` 之前。只需要 IP 规则时，请用它替换原综合版的订阅行，避免旧订阅继续匹配域名。
+增强版只含 `IP-CIDR` 和 `IP-CIDR6`。在 Shadowrocket 已有的 `[Rule]` 中加入下面这一行，放在自定义例外之后、`FINAL` 之前。请用它替换已有的大陆直连订阅行。
 
 ```ini
 RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.list,DIRECT
@@ -136,7 +136,7 @@ RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.
 
 ### 如何补充网段
 
-1. 读取同批原综合版的 IPv4 和 IPv6 文件，保留其中的每个地址。增强版不读取域名列表。
+1. 读取同批综合版的 IPv4 和 IPv6 文件，保留其中的每个地址。增强版不读取域名列表。
 2. 加入 [Misaka chnroutes2](https://github.com/misakaio/chnroutes2) 的 IPv4、[ChanthMiao China-IPv6-List](https://github.com/ChanthMiao/China-IPv6-List) 的 IPv6，以及 [gaoyifan 中国大陆 BGP 列表](https://github.com/gaoyifan/china-operator-ip/tree/ip-lists) 的双栈网段。
 3. 补充 [IPtoASN](https://iptoasn.com/) 标为 CN 且 ASN 非零的区间。仅纳入其中与 APNIC CN 或 [DB-IP Country Lite](https://db-ip.com/db/download/ip-to-country-lite) 的 CN 范围重叠的地址。
 4. IPv4 和 IPv6 分别精确合并，保留区间之间的空隙。发布前核对覆盖关系，确认当次使用的原版 IP 全部保留。统计中的 IPv4 新增地址按上述加入顺序去重，多个来源共同收录时只计入第一个来源。
@@ -145,11 +145,11 @@ RULE-SET,https://raw.githubusercontent.com/smithwhere/apnic-ip/main/enhanced/CN.
 
 [IP Geolocation by DB-IP](https://db-ip.com/) · [增强版数据来源和许可](enhanced/NOTICE.md) · [运行记录](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml)
 
-## 原综合版 · 域名与 IP
+## 综合版 · 仅 IPv4 与 IPv6
 
-**[国内直连规则集 CN.list](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/CN.list)** 同时包含域名后缀、IPv4 和 IPv6 网段。匹配后使用的策略由客户端指定。未匹配的请求继续执行客户端的其他规则。
+**[国内直连规则集 CN.list](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/CN.list)** 仅含 IPv4 和 IPv6 网段。旧版订阅地址不变，刷新订阅即可移除旧的域名规则。匹配后使用的策略由客户端指定。未匹配的请求继续执行客户端的其他规则。
 
-### 使用原综合版
+### 使用综合版
 
 在支持远程规则集的 Shadowrocket 配置中，将下列一行加入已有的 `[Rule]` 段，放在需要优先保留的例外规则之后、`FINAL` 之前。
 
@@ -177,16 +177,14 @@ rules:
 | 内容 | 文件 | 格式 |
 | --- | --- | --- |
 | 国内直连规则集 | [CN.list](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/CN.list) | 每行一条规则，不含策略或兜底规则 |
-| 域名后缀 | [domains.txt](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/domains.txt) | 每行一个后缀，匹配域名自身及其子域名 |
 | IPv4 网段 | [ipv4.txt](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/ipv4.txt) | 每行一个 CIDR |
 | IPv6 网段 | [ipv6.txt](https://raw.githubusercontent.com/smithwhere/apnic-ip/main/rules/ipv6.txt) | 每行一个 CIDR |
-| 规则统计 | [stats.json](rules/stats.json) | 各类数量、DB-IP 版本及四份文件的 SHA-256 |
+| 规则统计 | [stats.json](rules/stats.json) | 各类数量、DB-IP 版本及三份文件的 SHA-256 |
 
-### 原综合版分流依据
+### 综合版分流依据
 
-1. **域名优先。** 读取 [dnsmasq-china-list](https://github.com/felixonmars/dnsmasq-china-list) 的 `accelerated-domains.china.conf`。仅保留有效条目，去掉重复和被上级后缀覆盖的子域名。只接受 `.cn`、`.中国` 和 `.中國` 作为整顶级域名规则，避免把所有 `.top`、`.wang` 站点划入直连。域名独立匹配，不把共享 CDN 的解析地址批量加入 IP 列表。
-2. **IP 按地址范围交叉核对。** 先以 [china-operator-ip 的中国大陆 BGP 前缀](https://github.com/gaoyifan/china-operator-ip/tree/ip-lists) 为范围，再保留已在本仓库 APNIC CN 文件中登记、或被 [DB-IP Country Lite](https://db-ip.com/db/download/ip-to-country-lite) 定位为 CN 的地址。分别计算 IPv4 和 IPv6 的精确交集，合并相邻范围后转为 CIDR。仅部分相交时不会扩大到整个网段。
-3. **按实际网络调整。** BGP 反映观测到的路由，登记地区和地理定位也可能有误差。跨境网络、任播或共享 CDN 可能导致误判。对有特殊需求的域名，可在客户端添加优先级更高的规则。
+1. **IP 按地址范围交叉核对。** 先以 [china-operator-ip 的中国大陆 BGP 前缀](https://github.com/gaoyifan/china-operator-ip/tree/ip-lists) 为范围，再保留已在本仓库 APNIC CN 文件中登记、或被 [DB-IP Country Lite](https://db-ip.com/db/download/ip-to-country-lite) 定位为 CN 的地址。分别计算 IPv4 和 IPv6 的精确交集，合并相邻范围后转为 CIDR。仅部分相交时不会扩大到整个网段。
+2. **按实际网络调整。** BGP 反映观测到的路由，登记地区和地理定位也可能有误差。跨境网络、任播或共享 CDN 可能导致误判。
 
 [IP Geolocation by DB-IP](https://db-ip.com/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [数据来源与许可](rules/NOTICE.md)
 
@@ -205,7 +203,7 @@ rules:
 
 1. 下载一批公开数据。DB-IP 月度文件尚未发布时尝试上月版本。所有处理阶段共用相同的 BGP、DB-IP、IPLocate、GeoLite2 文件以及各自需要的其他数据。
 2. 依次生成 APNIC、综合版、增强版、精准版、全量核验版、三库核验版、五库复核版和多地实测版。全量核验与三库核验还会比对数据库 SHA-256 和精确分歧区间摘要。
-3. 在临时目录内完成八版构建，核对文件摘要、规则格式、IPv6 一致性与增删差集。保留原有数量保护，例如综合版任一分类下降超过 30% 或增强版覆盖量相较上一版下降超过 10% 时停止更新。
+3. 在临时目录内完成八版构建，核对文件摘要、规则格式、IPv6 一致性与增删差集。综合版任一分类条数下降超过 30% 时停止更新。逐一核对各版 IPv4 和 IPv6 的地址覆盖量，相比上一版下降超过 10% 时停止更新。全量和三库核验还会对比本轮直接上游，降幅超过 10% 同样停止。
 4. 仅暂存指定输出，统一提交并推送。任一来源下载或校验失败均保留上一次成功发布的整批数据。公开仓库使用标准 GitHub 托管运行器和内置凭据，无需另购服务或配置付费密钥。
 
 ### 本地生成
@@ -219,4 +217,6 @@ python3 -m venv .venv
 .venv/bin/python -m scripts.build_all
 ```
 
-原有综合版至五库复核版的独立脚本入口继续保留。单独运行时需自行备齐所依赖的上游文件。统一运行可避免各阶段在不同时间重复下载同一数据库。
+原有综合版至五库复核版的独立脚本入口继续保留。单独运行时需自行备齐所依赖的上游文件。五库独立构建会对照三库记录校验 DB-IP、IPLocate 和 GeoLite2 的 SHA-256，缺失或变化时请统一重建。统一运行可避免各阶段在不同时间重复下载同一数据库。
+
+发布文件和重点复核表统一使用 LF。旧工作副本若曾自动转换为 CRLF，应保留本地改动后使用全新检出。校验通过后逐个原子替换本地文件，写入异常或最终校验失败时尝试恢复整批旧文件。断电或强制结束进程不在自动回滚范围内。

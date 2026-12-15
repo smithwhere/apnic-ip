@@ -51,6 +51,12 @@
 3. 只有距离上限能排除大陆外围包络，才支持非大陆判断。大陆方向只采用位于保守内陆区域内的距离范围。近边境和大延迟通常不能区分地区。参数见 [atlas.py](../scripts/atlas.py)，均属项目采用的保守估计，设备位置、隧道和任播都可能产生误差。
 4. `outside`、`mainland` 表示两地支持。`outside_3` 表示三地都满足更严格的境外距离条件。`near_outside`、`near_cn` 表示仅部分观测提供方向信息，用于阻止反向调整。`single`、`uncertain`、`unseen` 分别表示缺乏独立地点、不能定位、没有有效观测。`conflict`、`crowded` 表示测量矛盾或探针过多。`compatible` 仅表示多地回包相容且存在大陆低延迟观测。
 
+### 观测留存与恢复
+
+主窗口与补充窗口均只统计起点在内、终点在外的 30 分钟内的回包。首次进入复核时已经超过 128 个探针或观测互相矛盾的地址，也会留下观测记录。探针档案缺少地区时，地区列留空，方向为未知，仍计入探针数量保护。保留原始时间，过期即清除。
+
+修复历史缺口时，可临时将可信旧发布中配对的 `stats.json` 和 `observations.tsv` 放入 `measured/backfill/`。系统核对摘要、时效、当前探针网络、地区和方向，只补齐新窗口与上一轮均缺失的探针记录。旧判断不会参与投票。使用过的补录文件摘要写入本次统计，成功发布后可移除该临时输入。
+
 ## 数据来源与署名
 
 - 使用 [AWS](https://ip-ranges.amazonaws.com/geo-ip-feed.csv)、[华为云](https://res-static.hc-cdn.cn/cloudbu-site/china/zh-cn/IP-location/google-geo-feed.csv)、[Zenlayer](https://geofeed.zenlayer.net/geofeed.csv)、[Akamai](https://ipgeo.akamai.com/akamai-geofeed.csv)、[Linode](https://ipgeo.akamai.com/linode-geofeed.csv) 和 [DigitalOcean](https://digitalocean.com/geo/google.csv) 发布的地理位置表。CN 还须有明确的大陆省区标记。港澳台单列。

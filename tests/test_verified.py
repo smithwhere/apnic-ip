@@ -91,6 +91,18 @@ class VerifiedTests(unittest.TestCase):
             self.run_build()
         self.assertEqual(before, {p: p.read_bytes() for p in self.output.iterdir()})
 
+    def test_many_tiny_residual_prefixes_cannot_mask_address_loss(self):
+        for v, base in [(4, '1.2.0.0'), (6, '2400:3200::')]:
+            start = int(ip.ip_address(base))
+            source = [(start, start + 65535)]
+            kept = [(start+i, start+i) for i in range(0, 3200, 2)]
+            votes = precise.Votes(kept, precise.subtract(source, kept))
+            with self.assertRaisesRegex(ValueError, '覆盖地址数'):
+                verified.screen(v, source, votes, votes)
+            precise.guard_coverage(v, 9000, 10000, 'threshold')
+            with self.assertRaises(ValueError):
+                precise.guard_coverage(v, 8999, 10000, 'threshold')
+
     def test_reject_entire_family_loss(self):
         outside = precise.Votes([], [(1, 10)])
         with self.assertRaises(ValueError):

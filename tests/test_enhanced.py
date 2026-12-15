@@ -66,6 +66,20 @@ class EnhancedTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rules.read_cn6(f, checksum)
 
+    def test_prohibited_range_between_public_endpoints(self):
+        from scripts.build_routing import read_networks, public_network
+        for prefix in ('100.0.0.0/8', '2000::/12', '198.16.0.0/13', '3ffe::/15'):
+            with self.subTest(prefix=prefix):
+                p = self.folder / 'networks'
+                p.write_text(prefix + '\n')
+                with self.assertRaises(ValueError):
+                    read_networks(p)
+                with self.assertRaises(ValueError):
+                    rules.combine(ip.ip_network(prefix).version, spans(prefix), {})
+        for prefix in ('100.63.255.255/32', '100.128.0.0/31', '192.0.0.9/32', '2001:3::/32'):
+            self.assertTrue(public_network(ip.ip_network(prefix)))
+        self.assertFalse(public_network(ip.ip_network('192.0.0.8/30')))
+
     def test_reject_private_default_and_anomalous_expansion(self):
         for prefix in ("0.0.0.0/0", "10.0.0.0/8", "224.0.0.0/4"):
             with self.assertRaises(ValueError):

@@ -124,14 +124,16 @@ def candidates(base, pending, registered, claims, samples, widespread=(), priori
     new = []
     for lo, hi in inside:
         for a in range(lo, hi + 1):
-            if (any(atlas.side(x) == 'outside' for x in samples[a])
-                    and atlas.verdict(samples[a]) == 'outside'):
+            # Record vetoes even if this /32 has never been a candidate. Otherwise
+            # a few probes in the next round could reverse a still-live veto.
+            if atlas.verdict(samples[a]) in ('outside', 'crowded', 'conflict'):
                 new.append((a, a))
     for lo, hi in outside:
         for a in range(lo, hi + 1):
             if any(x.site.cc == 'CN' and x.ms < 10 for x in samples[a]):
                 signal = constraints(samples[a])
-                if signal == 'mainland' or (signal == 'compatible' and intersect([(a, a)], registered)):
+                if signal in ('mainland', 'crowded', 'conflict') or (
+                        signal == 'compatible' and intersect([(a, a)], registered)):
                     new.append((a, a))
     scope = merge(pending + official + new + list(widespread) + list(priority) + list(tracked))
     if size(scope) > size(base) // 100:
@@ -190,7 +192,7 @@ def assess(scope, base, registered, routes, claims, samples, dbs, widespread=())
                 raise ValueError('禁止跨地址使用实测结果')
             multi += int(atlas.independent(obs))
             for s in obs:
-                evidence.append(f'{ip.IPv4Address(lo)}\t{s.msm}\t{s.probe}\t{s.site.asn}\t{s.site.cc}'
+                evidence.append(f"{ip.IPv4Address(lo)}\t{s.msm}\t{s.probe}\t{s.site.asn}\t{s.site.cc or ''}"
                                 f'\t{s.ts}\t{s.ms}\t{atlas.side(s)}')
         sources = ','.join(f'{name}={cc}' for name, cc in providers) or '-'
         while lo <= hi:
@@ -265,5 +267,5 @@ def build(root: Path, tmp: Path, info, geo, samples, meta, week, *, claims=None,
     folder.mkdir(exist_ok=True)
     for name, data in files.items():
         (folder / name).write_bytes(data)
-    (folder / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8')
+    (folder / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8', newline="\n")
     return stats

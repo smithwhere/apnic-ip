@@ -12,6 +12,7 @@ from . import build_precise as precise, build_verified as verified, build_triple
 from . import build_reviewed as reviewed, build_measured as measured
 from . import cloud, atlas, recheck
 from .build_routing import ROOT, download
+from .check_release import verify_sets
 
 EDITIONS = ('rules', 'enhanced', 'precise', 'verified', 'triple', 'reviewed', 'measured')
 DATA = ('ipv4.txt', 'ipv6.txt', 'CN.list')
@@ -19,8 +20,6 @@ AUDIT = ('added.txt', 'removed.txt', 'audit.tsv')
 
 
 def contents(name):
-    if name == 'rules':
-        return DATA + ('domains.txt',)
     if name in ('reviewed', 'measured'):
         return DATA + AUDIT + (('observations.tsv', 'recheck.tsv') if name == 'measured' else ())
     return DATA
@@ -38,7 +37,7 @@ def files():
 def snapshot(tmp: Path):
     month = reviewed.fetch(tmp, release_file=os.environ.get('IPINFO_RELEASE_FILE'))
     for name, url in {
-        'delegated': apnic.URL, 'bgp.txt': routing.BGP, 'domains.conf': routing.DNS,
+        'delegated': apnic.URL, 'bgp.txt': routing.BGP,
         'chnroutes.txt': enhanced.MISAKA, 'cn6.txt': enhanced.ROUTEVIEWS6,
         'cn6.txt.sha256sum': enhanced.ROUTEVIEWS6 + '.sha256sum', 'asn.tsv.gz': enhanced.IPTOASN,
     }.items():
@@ -52,20 +51,22 @@ def snapshot(tmp: Path):
     return month, week
 
 
-def check(root: Path):
+def check(root: Path, previous: Path | None = None):
     for path in files():
         if not (root / path).is_file() or (path.name not in AUDIT[:2] and not (root / path).stat().st_size):
             raise ValueError(f'未生成 {path}')
+    reports = {}
     for name in EDITIONS:
         folder = root / name
         stats = json.loads((folder / 'stats.json').read_bytes())
+        reports[name] = stats
+        if set(stats['sha256']) != set(contents(name)):
+            raise ValueError(f'{name} 文件清单异常')
         for key in contents(name):
             if stats['sha256'][key] != triple.digest(folder / key):
                 raise ValueError(f'{name}/{key} SHA-256 错误')
         want = []
         pairs = [('ipv4.txt', 'IP-CIDR'), ('ipv6.txt', 'IP-CIDR6')]
-        if name == 'rules':
-            pairs.insert(0, ('domains.txt', 'DOMAIN-SUFFIX'))
         for filename, prefix in pairs:
             values = (folder / filename).read_text('ascii').splitlines()
             want.extend(f'{prefix},{line}' for line in values)
@@ -74,6 +75,7 @@ def check(root: Path):
     for name in ('reviewed', 'measured'):
         if (root / name / 'ipv6.txt').read_bytes() != (root / 'triple/ipv6.txt').read_bytes():
             raise ValueError('IPv6 意外变化')
+    verify_sets(root, reports, previous)
 
 
 def generate(stage, tmp):
@@ -101,14 +103,46 @@ def generate(stage, tmp):
         recheck.finalize(stage / 'measured', tmp, groups, generated)
 
 
+def install(stage, root):
+    """Use same-filesystem replacements and restore the entire batch on write/check errors."""
+    backup = Path(tempfile.mkdtemp(prefix='.previous-', dir=root))
+    changed = []
+    try:
+        for path in files():
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            old = backup / path
+            if target.exists():
+                old.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, old)
+            os.replace(stage / path, target)
+            changed.append(path)
+        check(root)
+    except BaseException:
+        failures = []
+        for path in reversed(changed):
+            try:
+                if (backup / path).exists():
+                    os.replace(backup / path, root / path)
+                else:
+                    (root / path).unlink(missing_ok=True)
+            except OSError:
+                failures.append(str(path))
+        if failures:
+            raise RuntimeError(f'恢复失败 {failures}，上次备份保留于 {backup}')
+        shutil.rmtree(backup)
+        raise
+    shutil.rmtree(backup)
+
+
 def release(root):
-    with tempfile.TemporaryDirectory() as t:
+    with tempfile.TemporaryDirectory(dir=root, prefix='.build-') as t:
         tmp, stage = Path(t) / 'inputs', Path(t) / 'stage'
         tmp.mkdir()
         # The original safeguards compare with the last published rules and enhanced files.
         for name in ('rules', 'enhanced'):
             (stage / name).mkdir(parents=True)
-            for filename in ('ipv4.txt', 'ipv6.txt', 'domains.txt'):
+            for filename in DATA[:2]:
                 src = root / name / filename
                 if src.exists():
                     shutil.copyfile(src, stage / name / filename)
@@ -116,12 +150,15 @@ def release(root):
             (stage / 'measured').mkdir()
             for name in ('observations.tsv', 'stats.json'):
                 shutil.copyfile(root / 'measured' / name, stage / 'measured' / name)
+        recovery = root / 'measured/backfill'
+        if recovery.is_dir():
+            dest = stage / 'measured/backfill'
+            dest.mkdir(parents=True)
+            for name in ('observations.tsv', 'stats.json'):
+                shutil.copyfile(recovery / name, dest / name)
         generate(stage, tmp)
-        check(stage)
-        for path in files():
-            (root / path).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(stage / path, root / path)
-    check(root)
+        check(stage, previous=root)
+        install(stage, root)
 
 
 def summary(root):

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .build_enhanced import combine, size
 from .build_precise import (
-    IPLOCATE, Votes, classify, dbip_rows, iplocate_rows, read_input, subtract,
+    IPLOCATE, Votes, classify, dbip_rows, guard_screen, iplocate_rows, read_input, subtract,
 )
 from .build_routing import FAMILIES, ROOT, Span, cidrs, download, get_geo, intersect, merge
 
@@ -40,6 +40,7 @@ def screen(v: int, source: list[Span], a: Votes, b: Votes) -> tuple[list[str], d
         raise ValueError(f'IPv{v} 全量核验未通过，停止发布')
 
     # Reuse the existing public-prefix and lossless CIDR round-trip checks.
+    guard_screen(v, source, selected)
     networks, _ = combine(v, selected, {})
     counts = {
         'input_addresses': size(source),
@@ -87,7 +88,7 @@ def build(root: Path, tmp: Path, month: str) -> dict:
         data = ('\n'.join(lines) + '\n').encode('ascii')
         (out / name).write_bytes(data)
         stats['sha256'][name] = hashlib.sha256(data).hexdigest()
-    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8')
+    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8', newline="\n")
     return stats
 
 

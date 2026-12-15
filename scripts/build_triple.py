@@ -13,7 +13,7 @@ from pathlib import Path
 
 from .build_enhanced import combine, size
 from .build_precise import (
-    COUNTRIES, IPLOCATE, Votes, classify, dbip_rows, iplocate_rows, read_input, subtract,
+    COUNTRIES, IPLOCATE, Votes, classify, dbip_rows, guard_screen, iplocate_rows, read_input, subtract,
 )
 from .build_routing import DBIP, FAMILIES, ROOT, Span, cidrs, download, intersect, merge
 from .build_verified import database_sha256, dispute_sha256
@@ -79,6 +79,7 @@ def screen(v: int, source: list[Span], disputed: list[Span], reader) -> tuple[li
             or size(kept) + size(excluded) + size(unlocated) != size(disputed)
             or intersect(selected, excluded) or merge(selected + excluded) != source):
         raise ValueError(f'IPv{v} 三库核验未通过，停止发布')
+    guard_screen(v, source, selected)
     networks, _ = combine(v, selected, {})
     counts = {'input_addresses': size(source), 'disputed_addresses': size(disputed),
               'retained_cn': size(kept), 'retained_unknown': size(unlocated),
@@ -108,7 +109,8 @@ def build(root: Path, tmp: Path, reader) -> dict:
     stats = {
         'geoip': ['DB-IP Country Lite', 'IPLocate IP to Country', 'MaxMind GeoLite2 Country'],
         'dbip_month': verified['dbip_month'], 'geolite2_date': built.date().isoformat(),
-        'database_sha256': databases, 'verified_sha256': {}, 'sha256': {},
+        'database_sha256': databases, 'geolite2_sha256': digest(tmp / 'country.mmdb'),
+        'verified_sha256': {}, 'sha256': {},
     }
     files, combined = {}, []
     for v in FAMILIES:
@@ -129,7 +131,7 @@ def build(root: Path, tmp: Path, reader) -> dict:
         data = ('\n'.join(lines) + '\n').encode('ascii')
         (out / name).write_bytes(data)
         stats['sha256'][name] = hashlib.sha256(data).hexdigest()
-    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8')
+    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8', newline="\n")
     return stats
 
 

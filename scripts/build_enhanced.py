@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .build_routing import (
     BGP, FAMILIES, ROOT, Span, cidrs, download, get_geo, guard_counts, intersect,
-    merge, read_geo, read_networks,
+    merge, public_network, read_geo, read_networks,
 )
 
 MISAKA = "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt"
@@ -79,11 +79,7 @@ def combine(v: int, baseline: list[Span], sources: dict[str, list[Span]]):
 
     networks = cidrs(selected, v)
     decoded = [ip.ip_network(value) for value in networks]
-    # Some ipaddress releases mark /0 as global, so check its length explicitly.
-    minimum = 8 if v == 4 else 12
-    if any(net.version != v or net.prefixlen < minimum or net.is_multicast
-           or not net.network_address.is_global or not net.broadcast_address.is_global
-           for net in decoded):
+    if any(net.version != v or not public_network(net) for net in decoded):
         raise ValueError(f"IPv{v} 输出包含非公网网段")
     restored = merge([(int(n.network_address), int(n.broadcast_address)) for n in decoded])
     if restored != selected or intersect(restored, base) != base:
@@ -146,7 +142,7 @@ def build(root: Path, tmp: Path, month: str) -> dict:
         raw = ("\n".join(values) + "\n").encode("ascii")
         (out / name).write_bytes(raw)
         stats["sha256"][name] = hashlib.sha256(raw).hexdigest()
-    (out / "stats.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    (out / "stats.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8", newline="\n")
     return stats
 
 

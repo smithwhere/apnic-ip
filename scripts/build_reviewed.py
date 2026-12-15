@@ -22,6 +22,7 @@ from .build_routing import (
     DBIP, ROOT, Span, cidrs, download, get_geo, guard_counts, intersect, merge,
 )
 from .build_triple import GEOLITE, digest, unpack
+from .build_verified import database_sha256
 
 IPINFO_REPO = 'NetworkCats/IPinfoLite-Download'
 SOURCES = {
@@ -153,22 +154,39 @@ def feed_mainland(cc, region):
     return cc == 'CN' and region.startswith('CN-') and region[3:] in MAINLAND_REGIONS
 
 
+def geofeed(path: Path, minimum: int):
+    count = 0
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        for row in csv.reader(stream, strict=True):
+            if not row or not row[0].strip() or row[0].lstrip().startswith('#'):
+                continue
+            if row[0].lower().strip() in ('network', 'ip_prefix', 'prefix', 'ip_range'):
+                continue
+            prefix, cc, region = (s.strip().upper() for s in (row + ['', ''])[:3])
+            n = ip.ip_network(prefix)
+            if n.version != 4:
+                continue
+            if n.prefixlen < 8:
+                raise ValueError('异常 Geofeed 网段')
+            if cc == 'CN':
+                code = 'CN' if feed_mainland(cc, region) else {
+                    'CN-HK': 'HK', 'CN-MO': 'MO', 'CN-TW': 'TW'}.get(region, '?')
+            else:
+                consistent = not region or re.fullmatch(re.escape(cc) + r'-[A-Z0-9]{1,3}', region)
+                code = cc if cc in COUNTRIES and consistent else '?'
+            count += code != '?'
+            yield n, code
+    print(path.name, 'identified IPv4 rows', count, flush=True)
+    guard_counts(path.name, count, minimum)
+
+
 def operators(tmp: Path):
     """Use explicit mainland subdivisions, and only the JD Cloud subset of Cloudflare."""
     positive, other = [], []
     for name, minimum in [('aws.csv', 2000), ('hw.csv', 300), ('zen.csv', 500)]:
-        count = 0
-        with (tmp / name).open(encoding='utf-8-sig', newline='') as f:
-            for row in csv.reader(f, strict=True):
-                if not row or row[0].startswith('#'):
-                    continue
-                prefix, cc, region = row[:3]
-                n = ip.ip_network(prefix)
-                if n.version == 4:
-                    count += 1
-                    dest = positive if feed_mainland(cc, region) else other
-                    dest.append((int(n[0]), int(n[-1])))
-        guard_counts(name, count, minimum)
+        for n, code in geofeed(tmp / name, minimum):
+            dest = positive if code == 'CN' else other
+            dest.append((int(n[0]), int(n[-1])))
     doc = json.loads((tmp / 'cf.json').read_bytes())
     if doc['success'] is not True:
         raise ValueError('Cloudflare 数据错误')
@@ -282,6 +300,10 @@ def build(root: Path, tmp: Path, info, country) -> dict:
     dates = {'ipinfo': check_mmdb(info, 'ipinfo bundle_location_lite.mmdb'),
              'geolite2': check_mmdb(country, 'GeoLite2-Country')}
     triple = json.loads((root / 'triple/stats.json').read_bytes())
+    if (triple.get('database_sha256') != database_sha256(tmp)
+            or triple.get('geolite2_sha256') != digest(tmp / 'country.mmdb')
+            or triple.get('geolite2_date') != dates['geolite2']):
+        raise ValueError('五库与三库使用的定位数据库日期或 SHA-256 不一致，请统一重建')
     base, v6 = (read_input(root, 'triple', v) for v in (4, 6))
     ipv6, _ = combine(6, v6, {})
     if (encode(ipv6) != (root / 'triple/ipv6.txt').read_bytes()
@@ -314,6 +336,8 @@ def build(root: Path, tmp: Path, info, country) -> dict:
         'triple_sha256': {key: triple['sha256'][key] for key in ('ipv4.txt', 'ipv6.txt')},
         'geoip': ['IPinfo Lite', 'ip2region', 'DB-IP Country Lite', 'IPLocate', 'MaxMind GeoLite2 Country'],
         'dbip_month': triple['dbip_month'], 'database_dates': dates,
+        'database_sha256': triple['database_sha256'],
+        'geolite2_sha256': triple['geolite2_sha256'],
         'candidate_sha256': {key: hashlib.sha256(encode(cidrs(spans, 4))).hexdigest()
                              for key, spans in [('suspected_outside', suspects), ('missing', gaps)]},
         'ipv4': {'input_addresses': size(base), 'suspected_outside': size(suspects),
@@ -328,7 +352,7 @@ def build(root: Path, tmp: Path, info, country) -> dict:
     out.mkdir(exist_ok=True)
     for name, data in files.items():
         (out / name).write_bytes(data)
-    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8')
+    (out / 'stats.json').write_text(json.dumps(stats, indent=2) + '\n', encoding='utf-8', newline="\n")
     return stats
 
 

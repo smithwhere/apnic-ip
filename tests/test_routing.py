@@ -54,18 +54,24 @@ class RoutingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 rules.read_networks(self.file, 4)
 
-    def test_clean_domains(self):
-        self.file.write_text("#server=/disabled.com/1.1.1.1\n" + "".join(
-            f"server=/{d}/1.1.1.1\n" for d in
-            ("cn", "EXAMPLE.cn", "foo.net", "foo.net", "bar.foo.net", "afoo.net",
-             "top", "wang", "com", "foo.top", "中国")))
-        self.assertEqual(rules.read_domains(self.file),
-                         ["afoo.net", "cn", "foo.net", "foo.top", "xn--fiqs8s"])
-
-    def test_no_injected_rule(self):
-        self.file.write_text("server=/example.org,REJECT/1.1.1.1\n")
-        with self.assertRaises(ValueError):
-            rules.read_domains(self.file)
+    def test_ip_only_build_needs_no_domain_source(self):
+        root = self.file.parent
+        cn = root / 'apnic/CN'
+        cn.mkdir(parents=True)
+        v4, v6 = '1.0.1.0/24', '2400:3200::/32'
+        (cn / 'ipv4.txt').write_text(v4 + '\n')
+        (cn / 'ipv6.txt').write_text(v6 + '\n')
+        (root / 'bgp.txt').write_text(v4 + '\n' + v6 + '\n')
+        with gzip.open(root / 'geo.csv.gz', 'wt') as f:
+            f.write('1.0.1.0,1.0.1.255,CN\n2400:3200::,2400:3200::ffff,CN\n')
+        with patch.object(rules, 'guard_counts'):
+            stats = rules.build(root, root, '2026-12')
+        self.assertEqual((root / 'rules/CN.list').read_bytes(),
+                         b'IP-CIDR,1.0.1.0/24\nIP-CIDR6,2400:3200::/32\n')
+        self.assertEqual(stats['total_rules'], 2)
+        self.assertEqual(set(stats['sha256']), {'ipv4.txt', 'ipv6.txt', 'CN.list'})
+        self.assertNotIn('domain_suffixes', stats)
+        self.assertFalse((root / 'rules/domains.txt').exists())
 
     def test_corruption_or_sharp_drop_stops_build(self):
         self.file.write_bytes(b"not a gzip file")
