@@ -44,7 +44,7 @@ PROVINCES = set('北京市 天津市 河北省 山西省 内蒙古 辽宁省 吉
 SPECIAL = {'香港特别行政区': 'HK', '澳门特别行政区': 'MO', '台湾省': 'TW'}
 
 
-def fetch(tmp: Path, month: str | None = None) -> str:
+def fetch(tmp: Path, month: str | None = None, *, release_file=None) -> str:
     # The combined run resolves DB-IP once. Standalone builds retain triple/'s month.
     if month is None:
         month = get_geo(tmp / 'dbip.csv.gz')
@@ -53,7 +53,10 @@ def fetch(tmp: Path, month: str | None = None) -> str:
     else:
         download(DBIP.format(month), tmp / 'dbip.csv.gz')
     for name, url in SOURCES.items():
-        download(url, tmp / name)
+        if name == 'release.json' and release_file:
+            (tmp / name).write_bytes(Path(release_file).read_bytes())
+        else:
+            download(url, tmp / name)
     unpack(tmp / 'country.tar.gz', (tmp / 'country.sha256').read_text('ascii').strip(),
            tmp / 'country.mmdb')
     release = json.loads((tmp / 'release.json').read_bytes())

@@ -36,7 +36,7 @@ def files():
 
 
 def snapshot(tmp: Path):
-    month = reviewed.fetch(tmp)
+    month = reviewed.fetch(tmp, release_file=os.environ.get('IPINFO_RELEASE_FILE'))
     for name, url in {
         'delegated': apnic.URL, 'bgp.txt': routing.BGP, 'domains.conf': routing.DNS,
         'chnroutes.txt': enhanced.MISAKA, 'cn6.txt': enhanced.ROUTEVIEWS6,

@@ -34,7 +34,14 @@ jobs:
       - name: 测试八版规则和边界条件
         run: python3 -m unittest discover -s tests -v
 
+      - name: 获取 IPinfo Lite 发布版本和原始摘要
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/NetworkCats/IPinfoLite-Download/releases/latest > "$RUNNER_TEMP/ipinfo-release.json"
+
       - name: 以同一批数据依次生成八版并校验
+        env:
+          IPINFO_RELEASE_FILE: ${{ runner.temp }}/ipinfo-release.json
         shell: bash
         run: |
           set -euo pipefail
