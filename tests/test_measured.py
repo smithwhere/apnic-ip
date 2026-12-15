@@ -61,6 +61,27 @@ class ObservationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 list(cloud.geofeed(path, 1))
 
+    def test_history_expires_and_checks_identity_hash_and_fresh_results(self):
+        from collections import defaultdict
+        with tempfile.TemporaryDirectory() as t:
+            path = Path(t)
+            data = path / 'observations.tsv'
+            data.write_text(m.EVIDENCE + '\n1.2.3.4\t5051\t1\t42\tDE\t10000\t2\toutside\n')
+            (path / 'stats.json').write_text(json.dumps({'sha256': {data.name: digest(data)}}))
+            seen = defaultdict(dict)
+            places = {1: sample().site}
+            self.assertEqual(atlas.history(path, places, 11000, seen), 1)
+            self.assertEqual(seen['1.2.3.4'][1], sample())
+            seen['1.2.3.4'][1] = sample(ms=200)
+            self.assertEqual(atlas.history(path, places, 12000, seen), 0)
+            self.assertEqual(seen['1.2.3.4'][1].ms, 200)
+            seen.clear()
+            self.assertEqual(atlas.history(path, places, 10001 + atlas.MAX_AGE, seen), 0)
+            self.assertEqual(atlas.history(path, {1: sample(asn=50).site}, 11000, seen), 0)
+            data.write_text(data.read_text().replace('1.2.3.4', '1.2.3.5'))
+            with self.assertRaisesRegex(ValueError, 'SHA-256'):
+                atlas.history(path, places, 12000, seen)
+
     def test_azure_region_only(self):
         with tempfile.TemporaryDirectory() as t:
             path = Path(t) / 'azure.json'

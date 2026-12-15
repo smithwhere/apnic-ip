@@ -92,7 +92,7 @@ def generate(stage, tmp):
         print('7/8 reviewed', flush=True)
         reviewed.build(stage, tmp, info, geo)
         print('8/8 measured', flush=True)
-        observations, meta = atlas.collect(tmp)
+        observations, meta = atlas.collect(tmp, previous=stage / 'measured')
         measured.build(stage, tmp, info, geo, observations, meta, week, claims=claims)
 
 
@@ -107,6 +107,10 @@ def release(root):
                 src = root / name / filename
                 if src.exists():
                     shutil.copyfile(src, stage / name / filename)
+        if (root / 'measured/stats.json').exists():
+            (stage / 'measured').mkdir()
+            for name in ('observations.tsv', 'stats.json'):
+                shutil.copyfile(root / 'measured' / name, stage / 'measured' / name)
         generate(stage, tmp)
         check(stage)
         for path in files():

@@ -48,29 +48,46 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/ip-env"
           python="$RUNNER_TEMP/ip-env/bin/python"
           "$python" -m pip install --only-binary=:all: --no-deps 'maxminddb==3.3.0'
-          "$python" -u -m scripts.build_all
-
-      - name: 仅暂存八版指定文件
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -c 'from scripts.build_all import files; print(*files(), sep="\n")' > "$RUNNER_TEMP/outputs"
-          git add --pathspec-from-file="$RUNNER_TEMP/outputs"
-          git diff --exit-code
-          git diff --cached --check
-          git diff --cached --stat
-          cat measured/added.txt measured/removed.txt
-      - name: 一次提交并推送到默认分支
-        if: github.ref_name == github.event.repository.default_branch
-        shell: bash
-        run: |
-          set -euo pipefail
-          if git diff --cached --quiet; then
-            echo '八版均无变化，跳过提交。' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Update all eight IP lists ($(TZ=Asia/Shanghai date +%F))"
-          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
-          echo '八版已通过校验，统一推送完成。' >> "$GITHUB_STEP_SUMMARY"
+          "$python" -u - <<'PY'
+          import ipaddress as ip, tempfile, maxminddb, os
+          from collections import Counter
+          from pathlib import Path
+          from scripts import build_measured as m, atlas, cloud, build_reviewed as r
+          from scripts.build_routing import ROOT, merge, read_networks, intersect
+          from scripts.build_enhanced import size
+          from scripts.build_precise import subtract
+          with tempfile.TemporaryDirectory() as t:
+              tmp = Path(t)
+              base, _, pending, _ = m.baseline(ROOT)
+              cn = merge(read_networks(ROOT / 'apnic/CN/ipv4.txt', 4)[4])
+              r.fetch(tmp, release_file=os.environ['IPINFO_RELEASE_FILE'])
+              cloud.extra(tmp)
+              claims = cloud.claims(tmp)
+              strong = r.visible(tmp / 'ris4.gz',subtract(cn,base),min_peers=100)
+              print('APNIC CN, 100 RIS peers, absent in reviewed',size(strong))
+              data, meta = atlas.collect(tmp)
+              print(meta)
+              candidates = m.candidates(base,pending,cn,claims,data)
+              scope = merge(strong + candidates)
+              routed = r.visible(tmp / 'ris4.gz', scope)
+              with maxminddb.open_database(str(tmp / 'country.mmdb')) as geo, maxminddb.open_database(str(tmp / 'ipinfo.mmdb')) as info:
+                  dbs = m.locations(tmp,info,geo,scope)
+                  counts=Counter()
+                  gaps=[]
+                  for lo,hi,inside,reg,has_route,vendors in m.segments(strong, base, cn, routed, claims, data):
+                      while lo <= hi:
+                          votes,ends=zip(*(db.lookup(lo,hi) for db in dbs))
+                          last=min(ends)
+                          counts[votes.count('CN')] += last-lo+1
+                          if votes.count('CN')==5 and not vendors:
+                              gaps.append((lo,last))
+                          lo=last+1
+                  print('Consensus per CN votes',counts)
+                  print('Unanimous gaps without provider',size(gaps),r.cidrs(merge(gaps),4)[:80])
+                  print('Measured disputed address totals')
+                  _,_,stats,audit,_=m.assess(candidates, base, cn, routed, claims, data, dbs)
+                  print(stats)
+                  for line in audit[1:]:
+                      if line.split('\t')[7] not in ('unseen','single'):
+                          print(line)
+          PY

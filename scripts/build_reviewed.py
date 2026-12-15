@@ -183,7 +183,7 @@ def operators(tmp: Path):
     return mainland, subtract(mainland, merge(other))
 
 
-def visible(path: Path, targets: list[Span]):
+def visible(path: Path, targets: list[Span], *, min_peers=1):
     """Clip the RIS snapshot to targets. A default route is never sufficient."""
     ends = [hi for _, hi in targets]
     matches = []
@@ -198,13 +198,13 @@ def visible(path: Path, targets: list[Span]):
             _, prefix, peers = line.split()
             first, length = prefix.split('/')
             bits = int(length)
-            if not bits or int(peers) < 1:
+            total += bool(bits and int(peers) >= 1)
+            if not bits or int(peers) < min_peers:
                 continue
             lo = int(ip.IPv4Address(first))
             hi = lo | ((1 << (32 - bits)) - 1)
             if bits < 1 or hi - lo + 1 != 1 << (32 - bits):
                 raise ValueError('RIS 前缀异常')
-            total += 1
             i = bisect_left(ends, lo)
             if i < len(targets) and targets[i][0] <= hi:
                 matches.append((lo, hi))

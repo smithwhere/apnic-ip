@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import bz2
+import csv
+import hashlib
 import ipaddress as ip
 import json
 import math
@@ -19,6 +21,8 @@ API = 'https://atlas.ripe.net/api/v2/measurements/'
 ARCHIVE = 'https://ftp.ripe.net/ripe/atlas/probes/archive/'
 # Built-in multi-target IPv4 measurements. Both sample Internet topology every 15 min.
 TOPOLOGY = (5051, 5151)
+MAX_AGE = 72 * 3600
+
 
 class Site(NamedTuple):
     asn: int
@@ -94,7 +98,35 @@ def replies(row, places, now, msm):
                 yield addr, Sample(places[probe], probe, msm, ts, sorted(rtts)[1])
 
 
-def collect(tmp: Path, now=None):
+def history(folder, places, now, seen):
+    """Carry forward only recent, still verifiable samples, never earlier decisions."""
+    if not folder or not (folder / 'stats.json').exists():
+        return 0
+    path = folder / 'observations.tsv'
+    expected = json.loads((folder / 'stats.json').read_bytes())['sha256'][path.name]
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError('历史观测记录 SHA-256 校验失败')
+    retained = 0
+    with path.open(encoding='ascii') as data:
+        for row in csv.DictReader(data, delimiter='\t'):
+            probe, ts = int(row['probe']), int(row['unix_time'])
+            site = places.get(probe)
+            if (not site or not 0 <= now - ts <= MAX_AGE or site.asn != int(row['asn'])
+                    or site.cc != row['probe_cc']):
+                continue
+            sample = Sample(site, probe, int(row['measurement']), ts, float(row['rtt_ms']))
+            if (sample.msm not in TOPOLOGY or not 0 < sample.ms < 1000
+                    or side(sample) != row['constraint']):
+                continue
+            key = str(ip.IPv4Address(row['ip']))
+            # Today's observation of the same address and probe supersedes the old one.
+            if probe not in seen[key]:
+                seen[key][probe] = sample
+                retained += 1
+    return retained
+
+
+def collect(tmp: Path, now=None, previous=None):
     now = now or int(time.time())
     date, places = probes(tmp, now)
     seen = defaultdict(dict)
@@ -116,12 +148,14 @@ def collect(tmp: Path, now=None):
         counts[str(msm)] = total
         del rows
     guard_counts('Atlas 有效探针', len(used), 500)
+    retained = history(previous, places, now, seen)
     public = {}
     for address, samples in seen.items():
         a = ip.IPv4Address(address)
         if a.is_global and not a.is_multicast:
             public[int(a)] = list(samples.values())
-    return public, {'probe_archive': date, 'window_utc': [end-1800, end], 'probes': len(used), 'public_ips': len(public),
+    return public, {'probe_archive': date, 'window_utc': [end-1800, end], 'probes': len(used),
+                    'reused_samples': retained, 'public_ips': len(public),
                     'repeated_hops_by_measurement': counts}
 
 
@@ -165,7 +199,7 @@ def side(sample):
     # Deliberately conservative: a circle enclosing the mainland and small inland
     # circles. No inference near a border or from the country field alone.
     if sample.site.cc not in (None, '', 'CN'):
-        # Additional padded enclosing discs for the southern and eastern areas.
+        # The rectangular envelope also excludes many distant Asian probes.
         if distance(here, (35, 104)) > 3700 + r or beyond_envelope(here, r):
             return 'outside'
     inland = ((33, 111, 650), (36, 106, 600), (29.5, 107, 500),
