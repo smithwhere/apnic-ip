@@ -6,40 +6,40 @@
   ],
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "62b22fb51992ca5a0114ca702b3b9e36c818a94b4d99e8fadfab869cb3f68ba4"
+    "iplocate.zip": "653bd7f3e57f95338a2ceab12ce34727781e1520c2dc854abe3797b40b841f3b"
   },
   "precise_sha256": {
-    "ipv4.txt": "51c08633b5ea181bb8accce277cc46be92a200b22cf7f9b55a770ec21363d49e",
-    "ipv6.txt": "0fb81af3691fd41e12686059154041f71070a271571a7538fbc6933f0f34967c"
+    "ipv4.txt": "c790474ad21b25e030cfd088825a354a69395883c5f45215782a55c75d9d904c",
+    "ipv6.txt": "e40e0c9f42fe3fe10aa2ae41a02fd89017014eb025d842cf5109fff0b5aa98f3"
   },
   "sha256": {
-    "ipv4.txt": "f847ec989d020d9648bff41fcee1ec1b58a6b67d667c01ca5f269beb2cac171e",
-    "ipv6.txt": "18b87720425ef7fcfe31a7c38edee419a9ae1bf56c2cfd7e3a942716a0f189cd",
-    "CN.list": "25192effbfa84a16b1a7a192a6f882c7ce7e20a762a5bbcc1f1d10e5ce9bf004"
+    "ipv4.txt": "8c7c7e15083865496feece7cad6f1e9789cb3210a13379c11df6e8dd2592b4c3",
+    "ipv6.txt": "6bbfdc77f0e085f6fe3731a2503d18e6f398b12820647abaf13abc476d0df721",
+    "CN.list": "ffe592bc2f144ac8400328cc60021bf9aa9eadc2853e8fa6aa37f4d1cf83c5e1"
   },
   "ipv4": {
-    "input_cidrs": 4204,
+    "input_cidrs": 4200,
     "excluded_cidrs": 28,
-    "cidrs": 4221,
-    "disputed_sha256": "a2dcbe9253a8262a83fd95fef1e801d5da8b5979e3ae8b87bf6cc1322ef9a45b",
-    "input_addresses": 285797512,
+    "cidrs": 4218,
+    "disputed_sha256": "1f8bde99f4e5a4670a9c417394803b01a6b23b56380d5ca41a1787001dfce79d",
+    "input_addresses": 285808008,
     "excluded_addresses": 15940,
-    "retained_both_cn": 284844485,
-    "retained_disputed": 937087,
+    "retained_both_cn": 284848837,
+    "retained_disputed": 943231,
     "retained_uncertain": 0,
-    "addresses": 285781572
+    "addresses": 285792068
   },
   "ipv6": {
-    "input_cidrs": 1522,
+    "input_cidrs": 1532,
     "excluded_cidrs": 4,
-    "cidrs": 1555,
-    "disputed_sha256": "ed6b594083c321fce627c9dae90ae0d85742a0f2a9c404695864385fb2a581e2",
-    "input_addresses": "2032918508345903821176118020407296",
+    "cidrs": 1565,
+    "disputed_sha256": "a9fc107fd926c26d873634ec9ec76f88344969aa6b42f1bac4dc1a01e673387f",
+    "input_addresses": "2032918547031530048844251611004929",
     "excluded_addresses": "4952969119854623876190306304",
-    "retained_both_cn": "2032585591931013658417417181724666",
-    "retained_disputed": "327963445770308134824648376326",
+    "retained_both_cn": "2032585611273826772251483977023482",
+    "retained_disputed": "327982788583421968891443675143",
     "retained_uncertain": "0",
-    "addresses": "2032913555376783966552241830100992"
+    "addresses": "2032913594062410194220375420698625"
   },
-  "total_rules": 5776
+  "total_rules": 5783
 }
