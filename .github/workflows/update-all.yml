@@ -2,8 +2,7 @@ name: Update all eight IP lists
 
 on:
   schedule:
-    - cron: '15 12 * * *'
-      timezone: 'Asia/Shanghai'
+    - cron: '1 16 * * *' # UTC 16:01，即北京时间次日 00:01
   workflow_dispatch:
   push:
     branches: [main]

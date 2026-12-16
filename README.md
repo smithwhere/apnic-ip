@@ -2,7 +2,7 @@
 
 [![八版每日更新](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml/badge.svg)](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml)
 
-八个版本每天按北京时间 12:15 的计划统一更新。大陆直连口径排除港澳台。所有订阅仅包含 IPv4 和 IPv6 网段，不含域名规则。请按用途选择一个订阅，旧规则可能把新版剔除的地址重新匹配为直连。
+八个版本每天按北京时间 00:01 的计划统一更新。大陆直连口径排除港澳台。所有订阅仅包含 IPv4 和 IPv6 网段，不含域名规则。请按用途选择一个订阅，旧规则可能把新版剔除的地址重新匹配为直连。
 
 | 版本 | 用途 | 订阅或数据 |
 | --- | --- | --- |
@@ -199,7 +199,7 @@ rules:
 
 ## 每日更新
 
-[统一工作流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml) 每天计划于北京时间 12:15 运行，也可手动运行。修改生成脚本、测试或该工作流并推送到主分支时会自动运行一次。GitHub 调度可能延迟，客户端也需要刷新订阅。
+[统一工作流](https://github.com/smithwhere/apnic-ip/actions/workflows/update-all.yml) 每天计划于北京时间 00:01 运行，也可手动运行。修改生成脚本、测试或该工作流并推送到主分支时会自动运行一次。GitHub 调度可能延迟，客户端也需要刷新订阅。
 
 1. 下载一批公开数据。DB-IP 月度文件尚未发布时尝试上月版本。所有处理阶段共用相同的 BGP、DB-IP、IPLocate、GeoLite2 文件以及各自需要的其他数据。
 2. 依次生成 APNIC、综合版、增强版、精准版、全量核验版、三库核验版、五库复核版和多地实测版。全量核验与三库核验还会比对数据库 SHA-256 和精确分歧区间摘要。
