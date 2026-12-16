@@ -6,34 +6,34 @@
     "CN.list": "c2967296d12d671b3781efa380a3d0b6455c20e66e4822b9b24eca063031498e"
   },
   "ipv4": {
-    "baseline_cidrs": 4071,
+    "baseline_cidrs": 4061,
     "sources": {
       "misakaio": {
         "input_ranges": 3849,
-        "added_addresses": 533763
+        "added_addresses": 529667
       },
       "gaoyifan": {
-        "input_ranges": 4144,
+        "input_ranges": 4134,
         "added_addresses": 15232
       },
       "iptoasn_corroborated": {
         "input_ranges": 2934,
-        "added_addresses": 769792
+        "added_addresses": 770048
       }
     },
     "cidrs": 4341,
-    "baseline_addresses": 285193085,
+    "baseline_addresses": 285196925,
     "addresses": 286511872,
-    "added_addresses": 1318787
+    "added_addresses": 1314947
   },
   "ipv6": {
-    "baseline_cidrs": 1188,
+    "baseline_cidrs": 1190,
     "sources": {
       "ChanthMiao": {
         "input_ranges": 2426
       },
       "gaoyifan": {
-        "input_ranges": 1291
+        "input_ranges": 1293
       },
       "iptoasn_corroborated": {
         "input_ranges": 1009
