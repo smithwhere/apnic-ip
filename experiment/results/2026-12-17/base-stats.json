@@ -1,0 +1,133 @@
+{
+  "reviewed_sha256": {
+    "ipv4.txt": "d8cf8cdbd6f87acc971eb91213f495854e485edd7d85579f9a0f768707d70704",
+    "ipv6.txt": "713e47bf799db37c3c745308a905ad06c15191ce7c160e321fe97eebe1614120",
+    "CN.list": "c02aa9de1715dd612d7cae72337b26235cc4ceef44614844b57b16f1eef5e3fd",
+    "removed.txt": "52e0f567532a68c6baaca8053e827ff51972beae82321327e25ae72af873f47b",
+    "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
+    "audit.tsv": "fc55e1883e2bc3153d13043fb3f3668be5b1762a6f0b7084b3dee9f172c4081b"
+  },
+  "azure_week": "2026-12-14",
+  "atlas": {
+    "probe_archive": "2026-12-16",
+    "window_utc": [
+      1797495300,
+      1797497100
+    ],
+    "probes": 13362,
+    "priority_window_utc": [
+      1797473700,
+      1797475500
+    ],
+    "priority_supplemental_samples": 31,
+    "reused_samples": 4378,
+    "public_ips": 122927,
+    "repeated_hops_by_measurement": {
+      "5051": 279793,
+      "5151": 287149
+    }
+  },
+  "input_sha256": {
+    "apnic/CN/ipv4.txt": "92f1db295ea07a605d2ddb406468d5499709bd4406ab3be315dc8ffed828a930",
+    "ipinfo.mmdb": "89c0822972fe0c9f35d1151f22a8a2c6b0cf0f5086f1743b0a07e72c5902562d",
+    "r2.txt": "67fa8390b65e51b8de4da9d64012f7270feefc0c81dd008083a95352b1ec02f5",
+    "country.mmdb": "9b4005b7b5ffc2d5dc30cf61cac28785b84190b187cc5236052b0c7fbb29947c",
+    "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
+    "iplocate.zip": "02f6dc1eb2f38328bde59f9759d042845c61a3e792fe37a6765c001c2b7527d4",
+    "ris4.gz": "a73a898532da4887ff1007cf8120f5227b399dce95c410e96619cc93bca2bec1",
+    "aws.csv": "2964c9bd07d50cfec64ede04572dfe6fa1010171592f0027c3e4e56fa105640c",
+    "hw.csv": "b9cb0abcd3334cb6af77325c43c9bdf26db8a4afb51a931a05420e5df35b2396",
+    "zen.csv": "651196bab95d4da354e49f74365aff7f9fc273c26458d8256e869437138a7d71",
+    "cf.json": "5f3ef03e10b0bdc80b17693fa240112cafe717707f9b7690fd5d0010b35d5fbd",
+    "akamai.csv": "b30813dfdb93e435724dd8bcd6256c156e7c862e5d4739dd7de7a0dd4f20e4f6",
+    "linode.csv": "727e198879984eb72906c28ca08f51544dfd75e8fba3b72ed80e482ab862e821",
+    "do.csv": "be3e98fa8452cc3d4d883f3a92a4fd5cfdb2ac7f7365cc6a5adf87cc702877fd",
+    "azure.json": "9c00d5a6adec1bd9ca0204453ac56a46767bb46b6ded40292b93277528ffd577",
+    "probes.bz2": "ea6cba13d80b6036313b60cfea5597f20b76ec47dccd47da2eab2a742a7b444f",
+    "atlas-5051.json": "7172d688b4083f2acee0effef06296c1f8c58584a72b7f44e731ad4788752a65",
+    "atlas-5151.json": "78c73c842af3394ae7345a6220b04684eb006e3bc13f30d7414fb539d2694cbb",
+    "earlier/atlas-5051.json": "a9be24b80f2943b8d343d6f7ba2d066caee76c4f76c5fcc10482c3d4be7eb62d",
+    "earlier/atlas-5151.json": "3148aaa5a32b6a5093767b239bbbc42e5ef1b084b4f6edcde69a7470a174a5c3",
+    "manifest.json": "5e3907c4c473bf1fbc47d38b04cb926d6c65746166345f299c07481a1d538c68",
+    "geofeed.csv.gz": "8e52afb03588b03b679a78bb7d55736fff90ed0a90c804f9a591c943e0e922d1",
+    "asn.tsv.gz": "1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e",
+    "measured/priority.tsv": "1a8d4c00b489ed7919ac80d781d65b2ef9f58a93bbad43bf8c0f48d3d170b7e8"
+  },
+  "ipv4": {
+    "input_addresses": 285667974,
+    "from_reviewed_pending": 26673,
+    "candidates": 1927574,
+    "observed": 508,
+    "multisite": 180,
+    "signals": {
+      "unseen": 1927066,
+      "conflict": 29,
+      "single": 302,
+      "uncertain": 99,
+      "near_outside": 32,
+      "outside_3": 30,
+      "outside": 7,
+      "crowded": 8,
+      "compatible": 1
+    },
+    "reasons": {
+      "insufficient_evidence": 1203441,
+      "incompatible_measurements": 37,
+      "no_route": 665424,
+      "unanimous_registered_routed": 56069,
+      "outside_evidence": 2578,
+      "three_distant_sites": 23,
+      "measured_outside": 2
+    },
+    "cn_registered_100_peers": 1228236,
+    "pending_observed": 140,
+    "pending_multisite": 72,
+    "removed": 25,
+    "added": 56069,
+    "addresses": 285724018,
+    "cidrs": 4509
+  },
+  "ipv6": {
+    "source": "reviewed/ipv6.txt",
+    "addresses": "2032672375884641327414295994040314",
+    "cidrs": 1752
+  },
+  "total_rules": 6261,
+  "sha256": {
+    "ipv4.txt": "c0998721f6894ca49a4f3ca6bc5523cf4edf4c7d6362d6176000487ea6b49033",
+    "ipv6.txt": "713e47bf799db37c3c745308a905ad06c15191ce7c160e321fe97eebe1614120",
+    "CN.list": "721c02e475e663096d5c8f7172180406f5c9efa66032a51628b85420c5242ebe",
+    "removed.txt": "f8dd6bb0360df9cc38e8b48de2ac79d8c99b63bdb1939e02e827906bb4fd5cbd",
+    "added.txt": "82a7b46544baa09a5d4924cbf17e3c0beb1362534dfe6f4a47e472203cf28af1",
+    "audit.tsv": "adc01a9ec94fc628f4840c6f951d637a8393a3c64f4879c30d2f5e1dcf47e4d2",
+    "observations.tsv": "a76305f7f3fb1cb93fa073e6cda23fc7324688a08a3f6eb1aa553782e25c4451",
+    "recheck.tsv": "bc46be00b2e122396e13096e660889e4fbffc290cec0e953ad10319535a96ac9"
+  },
+  "priority": {
+    "baseline": "9174c6a",
+    "cohorts": {
+      "suspect": {
+        "total": 4249,
+        "included": 4249,
+        "excluded": 0,
+        "observed": 7,
+        "geofeed": 0
+      },
+      "gap": {
+        "total": 42976,
+        "included": 0,
+        "excluded": 42976,
+        "observed": 7,
+        "geofeed": 0
+      },
+      "hop": {
+        "total": 7,
+        "included": 2,
+        "excluded": 5,
+        "observed": 7,
+        "geofeed": 0
+      }
+    },
+    "feed_generated_at": "2026-12-16T14:41:50+00:00"
+  }
+}

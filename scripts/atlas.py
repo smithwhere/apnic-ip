@@ -177,9 +177,9 @@ def history(folder, places, now, seen):
     return retained
 
 
-def collect(tmp: Path, now=None, previous=None, *, priority=()):
+def collect(tmp: Path, now=None, previous=None, *, priority=(), probe_snapshot=None):
     now = now or int(time.time())
-    date, places = probes(tmp, now)
+    date, places = probes(tmp, now) if probe_snapshot is None else probe_snapshot
     seen = defaultdict(dict)
     counts = {}
     used = set()

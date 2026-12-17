@@ -1,0 +1,60 @@
+name: Seven-day passive coverage comparison
+
+on:
+  push:
+    branches: ['experiment/passive-coverage-20261217']
+    paths: ['experiment/requests/*.txt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: passive-coverage-20261217
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'smithwhere/apnic-ip' && github.ref == 'refs/heads/experiment/passive-coverage-20261217' && github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      TZ: Asia/Shanghai
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify branch, day and offline safeguards
+        run: |
+          set -euo pipefail
+          day="$(date +%F)"
+          [[ "$day" =~ ^2026-12-(1[789]|2[0-3])$ ]]
+          test "$(cat "experiment/requests/$day.txt")" = "$day"
+          test ! -e "experiment/results/$day"
+          echo "DAY=$day" >> "$GITHUB_ENV"
+          python3 -m unittest discover -s tests -v
+      - name: Read release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api repos/NetworkCats/IPinfoLite-Download/releases/latest > "$RUNNER_TEMP/ipinfo-release.json"
+      - name: Compare public evidence in temporary directories
+        env:
+          IPINFO_RELEASE_FILE: ${{ runner.temp }}/ipinfo-release.json
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/ip-env"
+          py="$RUNNER_TEMP/ip-env/bin/python"
+          "$py" -m pip install --only-binary=:all: --no-deps 'maxminddb==3.3.0'
+          "$py" -u -m experiment.passive "$DAY"
+          cat experiment/results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save only experiment reports on this branch
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/experiment/passive-coverage-20261217
+          git diff --exit-code -- . ":(exclude)experiment/results/summary.md"
+          git add -- "experiment/results/$DAY" experiment/results/summary.md
+          git diff --cached --check
+          if git diff --cached --name-only | grep -Ev "^experiment/results/($DAY/[^/]+|summary[.]md)$"; then exit 1; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Record passive coverage comparison for $DAY"
+          git push origin HEAD:refs/heads/experiment/passive-coverage-20261217
