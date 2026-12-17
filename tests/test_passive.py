@@ -107,8 +107,7 @@ class PassiveTests(unittest.TestCase):
         self.assertEqual(m.choose(False, [('rir','CN')], votes, 'unseen', True, True, False)[0], 'defer')
         self.assertEqual(m.choose(False, [('rir','CN')], votes, 'near_outside', True, True, True)[0], 'defer')
 
-    def test_replay_published_priority_and_totals(self):
-        folder = p.ROOT / 'measured'
+    def replay(self, folder):
         samples = defaultdict(list)
         for row in atlas.ledger(folder):
             a = int(ip.IPv4Address(row['ip']))
@@ -118,11 +117,26 @@ class PassiveTests(unittest.TestCase):
         counts = p.describe(folder, folder, samples, {}, NOW, 'base', asns, nets, sites)
         self.assertEqual(len(nets), 122)
         self.assertEqual(sum(x['addresses'] for x in asns.values()), 47232)
-        self.assertEqual(len(sites), 18)
-        self.assertEqual([counts[g]['observed'] for g in p.GROUPS], [7, 4, 7])
+        expected = p.read_json(folder / 'stats.json')['priority']['cohorts']
+        self.assertEqual(len(sites), sum(v['observed'] for v in expected.values()))
+        for g in p.GROUPS:
+            self.assertEqual(counts[g]['observed'], expected[g]['observed'])
+            self.assertEqual(counts[g]['pairs'], sum(v['pairs'] for (_, k, *_), v in asns.items() if k == g))
+        return counts
+
+    def test_first_day_snapshot(self):
+        # Historical counts are fixed only for this archived baseline.
+        source = p.OUT / p.DAYS[0]
+        for name in (*p.LEDGER, 'recheck.tsv'):
+            (self.tmp / name).write_bytes((source / ('base-' + name)).read_bytes())
+        counts = self.replay(self.tmp)
+        self.assertEqual([counts[g]['observed'] for g in p.GROUPS], [7, 7, 7])
         self.assertEqual(counts['gap']['cn100'], 35808)
         self.assertEqual(counts['suspect']['missing'], 4249)
         self.assertEqual(counts['hop']['changes'], 5)
+
+    def test_replay_published_priority_and_totals(self):
+        counts = self.replay(p.ROOT / 'measured')
         trials = [dict(day=day, base=counts, trial=counts) for day in p.DAYS]
         self.assertIn('未收齐', p.summary(trials[:2], p.DAYS[2]))
         self.assertIn('未达到', p.summary(trials, p.DAYS[-1]))
