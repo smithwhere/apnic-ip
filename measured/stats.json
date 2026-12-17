@@ -14,17 +14,17 @@
       1797496200,
       1797498000
     ],
-    "probes": 13332,
+    "probes": 13333,
     "priority_window_utc": [
       1797474600,
       1797476400
     ],
-    "priority_supplemental_samples": 31,
-    "reused_samples": 4372,
-    "public_ips": 122829,
+    "priority_supplemental_samples": 0,
+    "reused_samples": 4403,
+    "public_ips": 122850,
     "repeated_hops_by_measurement": {
-      "5051": 280019,
-      "5151": 286181
+      "5051": 280075,
+      "5151": 286241
     }
   },
   "input_sha256": {
@@ -34,7 +34,7 @@
     "country.mmdb": "9b4005b7b5ffc2d5dc30cf61cac28785b84190b187cc5236052b0c7fbb29947c",
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
     "iplocate.zip": "02f6dc1eb2f38328bde59f9759d042845c61a3e792fe37a6765c001c2b7527d4",
-    "ris4.gz": "1aa5e70d0ee9d4e9c5e7447f39ef2e81ea0039403dba79b1771daf4027ee1186",
+    "ris4.gz": "36f6fd1186d3dcc9f72b8a64d2a72f853a9c3c656bb4088ee25f91dc38f2ab0f",
     "aws.csv": "2964c9bd07d50cfec64ede04572dfe6fa1010171592f0027c3e4e56fa105640c",
     "hw.csv": "b9cb0abcd3334cb6af77325c43c9bdf26db8a4afb51a931a05420e5df35b2396",
     "zen.csv": "651196bab95d4da354e49f74365aff7f9fc273c26458d8256e869437138a7d71",
@@ -44,9 +44,9 @@
     "do.csv": "be3e98fa8452cc3d4d883f3a92a4fd5cfdb2ac7f7365cc6a5adf87cc702877fd",
     "azure.json": "9c00d5a6adec1bd9ca0204453ac56a46767bb46b6ded40292b93277528ffd577",
     "probes.bz2": "ea6cba13d80b6036313b60cfea5597f20b76ec47dccd47da2eab2a742a7b444f",
-    "atlas-5051.json": "9b1e6010c7632f553842bc741cb9f86f87041f2cb8cb3aa354cfe367fa6faf64",
-    "atlas-5151.json": "a41220b5a6598ff59271ed33d4c1e3bcb05dfbd72a0646fe2ef9f720cb9f2fd8",
-    "earlier/atlas-5051.json": "17ebb9feba62ef1b396d99d9971983ec5efc63e686b6cde3e07ddac9b684c3d7",
+    "atlas-5051.json": "b8ba71885038e85e220b41ff47fbb94b35cfbfe02f948d8b062eba2538dc112b",
+    "atlas-5151.json": "5520d2fb43123e1f9cb4c3fb6f8e33430e7ee128e1c5f492b3e2a23990e8de40",
+    "earlier/atlas-5051.json": "c055cf82b182a885604747874b9f294dee9d4ed339357197f588b11fad32c58d",
     "earlier/atlas-5151.json": "661d335650ffc9cf598fb3b63730b8900c82ff1a46b82badc67eb020394f8f04",
     "manifest.json": "5e3907c4c473bf1fbc47d38b04cb926d6c65746166345f299c07481a1d538c68",
     "geofeed.csv.gz": "8e52afb03588b03b679a78bb7d55736fff90ed0a90c804f9a591c943e0e922d1",
