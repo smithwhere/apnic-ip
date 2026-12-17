@@ -12,9 +12,9 @@
   "ipv4": {
     "cidrs": 4196,
     "baseline_addresses": 285058173,
-    "enhanced_addresses": 286510592,
-    "candidate_addresses": 1452419,
-    "excluded_addresses": 703352,
+    "enhanced_addresses": 286510848,
+    "candidate_addresses": 1452675,
+    "excluded_addresses": 703608,
     "retained_extra_addresses": 749067,
     "retained_with_cn": 749067,
     "retained_uncertain": 0,

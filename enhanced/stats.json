@@ -1,16 +1,16 @@
 {
   "dbip_month": "2026-12",
   "sha256": {
-    "ipv4.txt": "22faba7a1e1894a9cfb3eb10796f83d3b45c3c6b1ecdbc3087dd677215507548",
+    "ipv4.txt": "074582b1ecd856a398c5955e470e6f87e99a6b08ebf0a517196e128dfa1fbcbf",
     "ipv6.txt": "19cc6fb3b2e75526874544bb272f3c8ebc578437203032737e023f7910ac2a65",
-    "CN.list": "2ba8857ea8e1de9f733bb242fa5caa6839ba9b4824decbc9311f99f05def7e80"
+    "CN.list": "437b37fa936baa9ffbf0f04e35d61bb58583dbf6c54d1b541ec8e8e4728a622d"
   },
   "ipv4": {
     "baseline_cidrs": 4058,
     "sources": {
       "misakaio": {
-        "input_ranges": 3847,
-        "added_addresses": 530691
+        "input_ranges": 3848,
+        "added_addresses": 530947
       },
       "gaoyifan": {
         "input_ranges": 4131,
@@ -21,10 +21,10 @@
         "added_addresses": 906496
       }
     },
-    "cidrs": 4336,
+    "cidrs": 4337,
     "baseline_addresses": 285058173,
-    "addresses": 286510592,
-    "added_addresses": 1452419
+    "addresses": 286510848,
+    "added_addresses": 1452675
   },
   "ipv6": {
     "baseline_cidrs": 1189,
@@ -41,5 +41,5 @@
     },
     "cidrs": 2275
   },
-  "total_rules": 6611
+  "total_rules": 6612
 }
