@@ -79,9 +79,8 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 44.32.185.128/25	128	keep	no_third_match	3	2
 44.32.191.0/30	4	keep	external_disagreement	2	3
 44.32.191.4/32	1	keep	external_disagreement	2	3
-44.32.191.8/32	1	keep	external_disagreement	2	3
-44.32.191.10/31	2	keep	external_disagreement	2	3
-44.32.191.12/30	4	keep	external_disagreement	2	3
+44.32.191.7/32	1	keep	external_disagreement	2	3
+44.32.191.8/29	8	keep	external_disagreement	2	3
 44.32.191.64/28	16	keep	external_disagreement	3	2
 44.32.192.0/32	1	remove	same_non_cn_region	2	3
 44.32.192.1/32	1	keep	no_third_match	3	2

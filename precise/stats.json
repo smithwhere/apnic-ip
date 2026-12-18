@@ -5,31 +5,31 @@
     "IPLocate IP to Country"
   ],
   "sha256": {
-    "ipv4.txt": "939b79243dce3bcb416af8dc0a0904c4690d0b7b54fa5f62b06309ec5f66cbf1",
-    "ipv6.txt": "461eb3eaaae1dd66dec15ec5fcecfcf0e30ae537ca2c642afd9edb9119b44c60",
-    "CN.list": "7185fa726adf499510478aea28795f5f77352f28ddda15028b54667be77698cb"
+    "ipv4.txt": "177cd874ae9c68ccc1b7fcb79bb061ec37f5b79ffcf5ee63693a6ca3432c3ccd",
+    "ipv6.txt": "5f473369f3ebe99a19e894a744caac7318696192f48f50837c57fb1a18a4ea1c",
+    "CN.list": "028b297778c6550ea31bd9fd864c367b07f39e3e5de3afed6fce7b9c7ad58a57"
   },
   "ipv4": {
-    "cidrs": 4196,
-    "baseline_addresses": 285058173,
-    "enhanced_addresses": 286510848,
-    "candidate_addresses": 1452675,
+    "cidrs": 4202,
+    "baseline_addresses": 285063807,
+    "enhanced_addresses": 286515200,
+    "candidate_addresses": 1451393,
     "excluded_addresses": 703608,
-    "retained_extra_addresses": 749067,
-    "retained_with_cn": 749067,
+    "retained_extra_addresses": 747785,
+    "retained_with_cn": 747785,
     "retained_uncertain": 0,
-    "addresses": 285807240
+    "addresses": 285811592
   },
   "ipv6": {
-    "cidrs": 1533,
-    "baseline_addresses": "2028731567850208870821033563652096",
-    "enhanced_addresses": "2039947682999915955490551312154624",
-    "candidate_addresses": "11216115149707084669517748502528",
-    "excluded_addresses": "7029134759460087031670526443519",
-    "retained_extra_addresses": "4186980390246997637847222059009",
-    "retained_with_cn": "4186980390246997637847222059009",
+    "cidrs": 1534,
+    "baseline_addresses": "2028098052035104577465353936830464",
+    "enhanced_addresses": "2039962840511842283711143778189312",
+    "candidate_addresses": "11864788476737706245789841358848",
+    "excluded_addresses": "7043981577450774292565092990975",
+    "retained_extra_addresses": "4820806899286931953224748367873",
+    "retained_with_cn": "4820806899286931953224748367873",
     "retained_uncertain": "0",
-    "addresses": "2032918548240455868458880785711105"
+    "addresses": "2032918858934391509418578685198337"
   },
-  "total_rules": 5729
+  "total_rules": 5736
 }

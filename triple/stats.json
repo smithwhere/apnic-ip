@@ -12,41 +12,41 @@
   },
   "geolite2_sha256": "9b4005b7b5ffc2d5dc30cf61cac28785b84190b187cc5236052b0c7fbb29947c",
   "verified_sha256": {
-    "ipv4.txt": "81c207c994d9a935c962de833f8953bf1427b41873010833df61e887c508b93f",
-    "ipv6.txt": "a3e2ec009fdc9c84ac2dcb37b6049260bd6ab567ef8466aad763c6d704855889"
+    "ipv4.txt": "9b2319bf47d6a88d00a6f21f7dfb50c75a2bf9c65cceb7962baf79cc92b10bf0",
+    "ipv6.txt": "198f2da8024d5c3e275a61bbfd9ba4f12c1494fe3538ab80046f62a8073bb1aa"
   },
   "sha256": {
-    "ipv4.txt": "9f697f66cc1ad5a53769d7dec35218a315e3bc539ec5b0fbc5ea231973200b2f",
-    "ipv6.txt": "713e47bf799db37c3c745308a905ad06c15191ce7c160e321fe97eebe1614120",
-    "CN.list": "ebb5e0772f2869b90eb685cbb88e27897b0472e4f7e2956fc357d8a2e8162dec"
+    "ipv4.txt": "e6931f793e4e7502b5c20350885ae7ffa443f2b9941d312da01829793492acb8",
+    "ipv6.txt": "bc84a20dbdbb56014591f8545c95f2e4d037b60136b0b28b8226f3caaedd738f",
+    "CN.list": "d9fa0e9ab86137e6fa0e08820dd092789d97060c6f58246300f7a16a4599b57d"
   },
   "ipv4": {
-    "input_cidrs": 4214,
+    "input_cidrs": 4220,
     "disputed_cidrs": 512,
     "retained_cn_cidrs": 375,
     "retained_unknown_cidrs": 0,
     "excluded_cidrs": 159,
-    "cidrs": 4239,
-    "input_addresses": 285791300,
+    "cidrs": 4245,
+    "input_addresses": 285795652,
     "disputed_addresses": 941439,
     "retained_cn": 821495,
     "retained_unknown": 0,
     "excluded_addresses": 119944,
-    "addresses": 285671356
+    "addresses": 285675708
   },
   "ipv6": {
-    "input_cidrs": 1566,
+    "input_cidrs": 1567,
     "disputed_cidrs": 419,
     "retained_cn_cidrs": 216,
     "retained_unknown_cidrs": 13,
     "excluded_cidrs": 190,
-    "cidrs": 1752,
-    "input_addresses": "2032913595271336013835004595404801",
-    "disputed_addresses": "327982788583421968891443675143",
+    "cidrs": 1753,
+    "input_addresses": "2032913905965271654794702494892033",
+    "disputed_addresses": "327983997509241583520618381319",
     "retained_cn": "86415231252686534980526931968",
     "retained_unknown": "348170636049013202315378688",
-    "excluded_addresses": "241219386694686420708601364487",
-    "addresses": "2032672375884641327414295994040314"
+    "excluded_addresses": "241220595620506035337776070663",
+    "addresses": "2032672685369651148759364718821370"
   },
-  "total_rules": 5991
+  "total_rules": 5998
 }
