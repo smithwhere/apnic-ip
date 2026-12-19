@@ -79,9 +79,9 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 44.32.185.128/25	128	keep	no_third_match	3	2
 44.32.191.0/30	4	keep	external_disagreement	2	3
 44.32.191.4/32	1	keep	external_disagreement	2	3
-44.32.191.7/32	1	keep	external_disagreement	2	3
+44.32.191.6/31	2	keep	external_disagreement	2	3
 44.32.191.8/29	8	keep	external_disagreement	2	3
-44.32.191.64/28	16	keep	external_disagreement	3	2
+44.32.191.64/28	16	keep	external_disagreement	2	3
 44.32.192.0/32	1	remove	same_non_cn_region	2	3
 44.32.192.1/32	1	keep	no_third_match	3	2
 44.32.192.2/32	1	remove	same_non_cn_region	2	3
@@ -227,7 +227,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 116.251.101.232/32	1	keep	no_third_match	3	2
 119.161.152.0/24	256	keep	external_disagreement	3	2
 119.161.156.0/23	512	keep	no_third_match	3	2
-138.252.97.0/24	256	keep	external_disagreement	3	2
+138.252.97.0/24	256	keep	external_disagreement	2	2
 139.198.112.0/23	512	remove	same_non_cn_region	2	3
 139.198.120.0/23	512	remove	same_non_cn_region	2	3
 146.19.203.0/24	256	keep	external_disagreement	2	3

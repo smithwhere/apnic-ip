@@ -1,7 +1,7 @@
 {
   "triple_sha256": {
-    "ipv4.txt": "e6931f793e4e7502b5c20350885ae7ffa443f2b9941d312da01829793492acb8",
-    "ipv6.txt": "bc84a20dbdbb56014591f8545c95f2e4d037b60136b0b28b8226f3caaedd738f"
+    "ipv4.txt": "dd9492e449fabb1e1ee6990fd321989936fb925d9e37775afcb18778757d5c3c",
+    "ipv6.txt": "920de4e3356ead23d060266c6d318f96f6a74788d57e9805b193566656632a83"
   },
   "geoip": [
     "IPinfo Lite",
@@ -12,48 +12,48 @@
   ],
   "dbip_month": "2026-12",
   "database_dates": {
-    "ipinfo": "2026-12-17",
-    "geolite2": "2026-12-15"
+    "ipinfo": "2026-12-18",
+    "geolite2": "2026-12-18"
   },
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
     "iplocate.zip": "02f6dc1eb2f38328bde59f9759d042845c61a3e792fe37a6765c001c2b7527d4"
   },
-  "geolite2_sha256": "9b4005b7b5ffc2d5dc30cf61cac28785b84190b187cc5236052b0c7fbb29947c",
+  "geolite2_sha256": "de67280f64400fb01000c536aa32a0df09c97430b8e3bd13a7611c0d0bbb5fbd",
   "candidate_sha256": {
-    "suspected_outside": "6631142843975e8f95b99df5abcf74d53566a05af3a056980275a77de6a0f981",
+    "suspected_outside": "6a2b39e095eaf3a16b1da0d89e443d6b90355cb5be48e38b3bdc58fc42745a91",
     "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"
   },
   "ipv4": {
-    "input_addresses": 285675708,
-    "suspected_outside": 31655,
+    "input_addresses": 285675964,
+    "suspected_outside": 31656,
     "removed": 4996,
-    "kept": 26659,
+    "kept": 26660,
     "missing": 1630,
     "added": 1614,
     "deferred": 16,
-    "addresses": 285672326,
+    "addresses": 285672582,
     "cidrs": 4281,
     "reasons": {
       "same_non_cn_region": 4996,
       "no_third_match": 7743,
-      "external_disagreement": 18916,
+      "external_disagreement": 18917,
       "operator_and_cn_majority": 1614,
       "insufficient_cn": 16
     }
   },
   "ipv6": {
     "source": "triple/ipv6.txt",
-    "addresses": "2032672685369651148759364718821370",
+    "addresses": "2032672686578576968373993893527546",
     "cidrs": 1753
   },
   "total_rules": 6034,
   "sha256": {
-    "ipv4.txt": "66e5b6bf7e78b4304c0b0b8a82ce401838357dda3f288f6f3f9b03f1987458fd",
-    "ipv6.txt": "bc84a20dbdbb56014591f8545c95f2e4d037b60136b0b28b8226f3caaedd738f",
-    "CN.list": "3832e66fbc735537b334cf60c00435960696afb73ae31fc4a9e57101d6ccb2d7",
+    "ipv4.txt": "e195978776c6976dab3a8ced4e55728cc3c827d671a18c4958eedd144731df7b",
+    "ipv6.txt": "920de4e3356ead23d060266c6d318f96f6a74788d57e9805b193566656632a83",
+    "CN.list": "5971a71a5ce4ded6a421b56e44e98a66d1b1aed2b59b3c6bef28aba0102b6968",
     "removed.txt": "52e0f567532a68c6baaca8053e827ff51972beae82321327e25ae72af873f47b",
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
-    "audit.tsv": "fdccc69429d894e63b99155ac69e901059fae15c1f31278563e94fd8031a7d65"
+    "audit.tsv": "dffc0c621deff0f2725cb8d67d7d1fde6da8ea06744a17064770d9e749352ed6"
   }
 }
