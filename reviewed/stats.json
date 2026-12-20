@@ -1,7 +1,7 @@
 {
   "triple_sha256": {
-    "ipv4.txt": "dd9492e449fabb1e1ee6990fd321989936fb925d9e37775afcb18778757d5c3c",
-    "ipv6.txt": "920de4e3356ead23d060266c6d318f96f6a74788d57e9805b193566656632a83"
+    "ipv4.txt": "1abdeac55c69ba40879ba29976dbce9b3da63740d54a223f539b7b8d7332f681",
+    "ipv6.txt": "75f05fc8cac589234bfaae108e935c3d35e1216cbcd5606d3b3b6c07ef1aa7b9"
   },
   "geoip": [
     "IPinfo Lite",
@@ -12,48 +12,48 @@
   ],
   "dbip_month": "2026-12",
   "database_dates": {
-    "ipinfo": "2026-12-18",
+    "ipinfo": "2026-12-19",
     "geolite2": "2026-12-18"
   },
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "02f6dc1eb2f38328bde59f9759d042845c61a3e792fe37a6765c001c2b7527d4"
+    "iplocate.zip": "e4a54566c3534e8bbb9ba19f8fe910d50371270a714f23a577a9fd4ec0bf0f7d"
   },
   "geolite2_sha256": "de67280f64400fb01000c536aa32a0df09c97430b8e3bd13a7611c0d0bbb5fbd",
   "candidate_sha256": {
-    "suspected_outside": "6a2b39e095eaf3a16b1da0d89e443d6b90355cb5be48e38b3bdc58fc42745a91",
+    "suspected_outside": "a381894e6373e95eced551c2a2514e4f735cff9bc83758c48ac0e901b39ead2a",
     "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"
   },
   "ipv4": {
-    "input_addresses": 285675964,
-    "suspected_outside": 31656,
-    "removed": 4996,
-    "kept": 26660,
+    "input_addresses": 285680843,
+    "suspected_outside": 27841,
+    "removed": 2704,
+    "kept": 25137,
     "missing": 1630,
     "added": 1614,
     "deferred": 16,
-    "addresses": 285672582,
-    "cidrs": 4281,
+    "addresses": 285679753,
+    "cidrs": 4200,
     "reasons": {
-      "same_non_cn_region": 4996,
-      "no_third_match": 7743,
-      "external_disagreement": 18917,
+      "no_third_match": 6976,
+      "same_non_cn_region": 2704,
+      "external_disagreement": 18161,
       "operator_and_cn_majority": 1614,
       "insufficient_cn": 16
     }
   },
   "ipv6": {
     "source": "triple/ipv6.txt",
-    "addresses": "2032672686578576968373993893527546",
-    "cidrs": 1753
+    "addresses": "2032751966724919922884715659395066",
+    "cidrs": 1712
   },
-  "total_rules": 6034,
+  "total_rules": 5912,
   "sha256": {
-    "ipv4.txt": "e195978776c6976dab3a8ced4e55728cc3c827d671a18c4958eedd144731df7b",
-    "ipv6.txt": "920de4e3356ead23d060266c6d318f96f6a74788d57e9805b193566656632a83",
-    "CN.list": "5971a71a5ce4ded6a421b56e44e98a66d1b1aed2b59b3c6bef28aba0102b6968",
-    "removed.txt": "52e0f567532a68c6baaca8053e827ff51972beae82321327e25ae72af873f47b",
+    "ipv4.txt": "e6fc0d761de8c65671c39b425e0cb145deb47c43073b29f34e442f6e9babc3ba",
+    "ipv6.txt": "75f05fc8cac589234bfaae108e935c3d35e1216cbcd5606d3b3b6c07ef1aa7b9",
+    "CN.list": "56858a446168139f1265e861c17fed3924dad76287a32b2971473c6f9a13251b",
+    "removed.txt": "7057c52965f5cb89eba23389c35b4c0badeae15a8739196c4bb14a42cca7adc6",
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
-    "audit.tsv": "dffc0c621deff0f2725cb8d67d7d1fde6da8ea06744a17064770d9e749352ed6"
+    "audit.tsv": "3d752fa1e07bc159414d443bc6e6e7856e538e1d34f22384ff874ca28cb0e8b4"
   }
 }
