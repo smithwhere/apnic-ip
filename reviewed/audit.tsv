@@ -46,6 +46,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 44.30.15.192/26	64	keep	external_disagreement	2	3
 44.30.28.0/24	256	remove	same_non_cn_region	2	3
 44.30.131.0/24	256	keep	external_disagreement	3	2
+44.30.152.0/24	256	keep	external_disagreement	3	2
 44.30.180.2/32	1	keep	external_disagreement	2	3
 44.30.180.5/32	1	keep	external_disagreement	2	3
 44.30.194.0/24	256	keep	external_disagreement	3	2

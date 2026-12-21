@@ -8,31 +8,31 @@
   "geolite2_date": "2026-12-18",
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "e4a54566c3534e8bbb9ba19f8fe910d50371270a714f23a577a9fd4ec0bf0f7d"
+    "iplocate.zip": "169f7c8c97d65dd1ed610709449cfe48946c4987b84dfe749cd0a35650108577"
   },
   "geolite2_sha256": "de67280f64400fb01000c536aa32a0df09c97430b8e3bd13a7611c0d0bbb5fbd",
   "verified_sha256": {
-    "ipv4.txt": "20f121b1da27087d79059e1a22e060f4c71fba5bb9e45da8176ae5b5113b5bf7",
-    "ipv6.txt": "c2f3dd129601179aa794957749da3cc9d2d24bd75a6f6ad71707f6ecce85e0c6"
+    "ipv4.txt": "ec1953f9de3386cbf33cab403d6ee51a473f655fa35903f081ee58f5ecdb3458",
+    "ipv6.txt": "79db7479061eff6076fa402469fc22ddaa4ae3f773354edc572775e4447397ea"
   },
   "sha256": {
-    "ipv4.txt": "1abdeac55c69ba40879ba29976dbce9b3da63740d54a223f539b7b8d7332f681",
+    "ipv4.txt": "64a6522be4f525655c8bf8e0d9d944aea55ecb44ec9518043fb7a483e7202df6",
     "ipv6.txt": "75f05fc8cac589234bfaae108e935c3d35e1216cbcd5606d3b3b6c07ef1aa7b9",
-    "CN.list": "97ffb70e3f424d551d2879fc1e0406ecb38a166cdf488075bddf7ebdaf87bf9e"
+    "CN.list": "98690290230c5f9221fac701f1a790cd6f7677774e3d48c0175a7d1e1f704cf1"
   },
   "ipv4": {
-    "input_cidrs": 4180,
-    "disputed_cidrs": 468,
-    "retained_cn_cidrs": 363,
+    "input_cidrs": 4185,
+    "disputed_cidrs": 471,
+    "retained_cn_cidrs": 366,
     "retained_unknown_cidrs": 0,
     "excluded_cidrs": 126,
-    "cidrs": 4117,
-    "input_addresses": 285755534,
-    "disputed_addresses": 854218,
-    "retained_cn": 779527,
+    "cidrs": 4122,
+    "input_addresses": 285756814,
+    "disputed_addresses": 854221,
+    "retained_cn": 779530,
     "retained_unknown": 0,
     "excluded_addresses": 74691,
-    "addresses": 285680843
+    "addresses": 285682123
   },
   "ipv6": {
     "input_cidrs": 1592,
@@ -41,12 +41,12 @@
     "retained_unknown_cidrs": 13,
     "excluded_cidrs": 210,
     "cidrs": 1712,
-    "input_addresses": "2032913899920642556721556621361186",
-    "disputed_addresses": "248685717278992853361231921192",
+    "input_addresses": "2032913919263455670555623416660002",
+    "disputed_addresses": "248705060092106687428027220008",
     "retained_cn": "86404350920310003317954576384",
     "retained_unknown": "348170636049013202315378688",
-    "excluded_addresses": "161933195722633836840961966120",
+    "excluded_addresses": "161952538535747670907757264936",
     "addresses": "2032751966724919922884715659395066"
   },
-  "total_rules": 5829
+  "total_rules": 5834
 }
