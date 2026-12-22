@@ -12,12 +12,12 @@
   ],
   "dbip_month": "2026-12",
   "database_dates": {
-    "ipinfo": "2026-12-20",
+    "ipinfo": "2026-12-21",
     "geolite2": "2026-12-18"
   },
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "169f7c8c97d65dd1ed610709449cfe48946c4987b84dfe749cd0a35650108577"
+    "iplocate.zip": "d72de51ff4ca33028486e3693d0d0c7f320b279b75f125ce2d840f8d71a20711"
   },
   "geolite2_sha256": "de67280f64400fb01000c536aa32a0df09c97430b8e3bd13a7611c0d0bbb5fbd",
   "candidate_sha256": {

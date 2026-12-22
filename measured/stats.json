@@ -7,49 +7,49 @@
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
     "audit.tsv": "82ed8f43400c6ce2b7a0dc357abb1240d90394a825df9b224dae15c2d5a8eda5"
   },
-  "azure_week": "2026-12-14",
+  "azure_week": "2026-12-21",
   "atlas": {
-    "probe_archive": "2026-12-20",
+    "probe_archive": "2026-12-21",
     "window_utc": [
-      1797890400,
-      1797892200
+      1797971400,
+      1797973200
     ],
-    "probes": 13386,
+    "probes": 13443,
     "priority_window_utc": [
-      1797868800,
-      1797870600
+      1797949800,
+      1797951600
     ],
-    "priority_supplemental_samples": 29,
-    "reused_samples": 2393,
-    "public_ips": 123883,
+    "priority_supplemental_samples": 37,
+    "reused_samples": 2258,
+    "public_ips": 124158,
     "repeated_hops_by_measurement": {
-      "5051": 279655,
-      "5151": 287650
+      "5051": 281029,
+      "5151": 289110
     }
   },
   "input_sha256": {
     "apnic/CN/ipv4.txt": "30d3c954cb76915c2eae51fd0631569293b7705dfb07c989631b374dcd4a2c02",
-    "ipinfo.mmdb": "dee3cf5d088698645d69b38e536f74ae13bd42aab53a2053728a2ea06e136645",
-    "r2.txt": "834fcc313cee635c703fafb24c696fc264e11250aabd38426a454583b5b443e4",
+    "ipinfo.mmdb": "030c0b7f360b0788dc2da3a71394ea0a48fcea2b22c3bcdc664236d7670262ba",
+    "r2.txt": "df63b386666953f91e4564693cb005b07ad82227bb29c2877753f2075081e63a",
     "country.mmdb": "de67280f64400fb01000c536aa32a0df09c97430b8e3bd13a7611c0d0bbb5fbd",
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "169f7c8c97d65dd1ed610709449cfe48946c4987b84dfe749cd0a35650108577",
-    "ris4.gz": "2702e51df5e4b2bd5b8dcb2ce5545d28953ffd89544df6e77ba3f998fa8564ad",
-    "aws.csv": "bb543f582fb2c5771b936684225bcff6f34da96ab4c99dc07f59bd0e31322b6e",
+    "iplocate.zip": "d72de51ff4ca33028486e3693d0d0c7f320b279b75f125ce2d840f8d71a20711",
+    "ris4.gz": "b744b630f37f61577b055be818cd1089b22aff743e807359273617d0ae3b3f01",
+    "aws.csv": "175ecf6e32480c616025958496c5e9e93bfb290b8c3d49d13b61ff7552b36dd5",
     "hw.csv": "b9cb0abcd3334cb6af77325c43c9bdf26db8a4afb51a931a05420e5df35b2396",
     "zen.csv": "cab9c5a85884ab3cd114c2c684fab8e770c433462112cc1fcfbe3ffca9658af6",
     "cf.json": "5f3ef03e10b0bdc80b17693fa240112cafe717707f9b7690fd5d0010b35d5fbd",
-    "akamai.csv": "b30813dfdb93e435724dd8bcd6256c156e7c862e5d4739dd7de7a0dd4f20e4f6",
-    "linode.csv": "5071850ee06fb2d2db87cfd63e565c93995fb7141015ce7b9adb4a7bca091428",
+    "akamai.csv": "891ad24453cd707f9a9220f13da4543fd5df339948adfeb9a466faa01fb8251f",
+    "linode.csv": "4c9838e2fe7523f8da3c4849129f862653a28e32fa48590045460035d515a77f",
     "do.csv": "be3e98fa8452cc3d4d883f3a92a4fd5cfdb2ac7f7365cc6a5adf87cc702877fd",
-    "azure.json": "9c00d5a6adec1bd9ca0204453ac56a46767bb46b6ded40292b93277528ffd577",
-    "probes.bz2": "b894bc2c7d73866ddf1a2a8942a877f9ebd9ac6158b4de7dfdc13e909071e2b8",
-    "atlas-5051.json": "bbc9fcf839c939c6e34b4ef088fc5d0d03424d9038688021ac188887935bb6cd",
-    "atlas-5151.json": "d5c126e96dd01d8d54e178f848bf56fc46ca5e75ea0204debe77af602dc5b464",
-    "earlier/atlas-5051.json": "f80db2e5dbab142a4bf43d61e690c1444e40d5229f96f4f3002015ff49229cc4",
-    "earlier/atlas-5151.json": "058f1a7146c6d45a8b7c1fd0162b6487da683323306f7d83ec05399afc6a9d7c",
-    "manifest.json": "8b3827185fc40286dc7f6a8a87a5d3b45c1b91699ce80b5945a8dccce0bfb121",
-    "geofeed.csv.gz": "7f2aca404bfb9e9b7f235ec644b4fe8b9973aa29254635f7b03e0b0049bee8d1",
+    "azure.json": "aed4a411192fdeabbce403a68ad5101df05c6f1478990adea6d750ef7fe16ae4",
+    "probes.bz2": "c95f5772b9886c1edd06e3f59d43983b84fbaee459f961fedebd6c05430cac80",
+    "atlas-5051.json": "9b17befb6d0084c29354aab9d63425cc6188c6d5333e06768633f7280530056f",
+    "atlas-5151.json": "a650d69fcb69be1f8e1e9df44ed505c49157dae570096fab0371f0fb917d8965",
+    "earlier/atlas-5051.json": "ac6b0f5ad810c5ec02deb37b31ca2174e272a2145e65938ee9cd9dc8dd227cb2",
+    "earlier/atlas-5151.json": "05c45bea8d20cac3bbcc31f355e67090c46176b128f86515e198377e7720aa6b",
+    "manifest.json": "c646ad61e66baa13e8a35c14eb25b5f446be9e871c2ffd045b0e070e2ef385de",
+    "geofeed.csv.gz": "49d7984e2329cc6babc1a708e3d6569db71e1286c78fe8128758c7bbaa48cbf6",
     "asn.tsv.gz": "1634a0e449f3ee11088bba85493447a51007b44dff3ac18328f1f2d9127c0a9e",
     "measured/priority.tsv": "1a8d4c00b489ed7919ac80d781d65b2ef9f58a93bbad43bf8c0f48d3d170b7e8"
   },
@@ -57,51 +57,51 @@
     "input_addresses": 285681033,
     "from_reviewed_pending": 25409,
     "candidates": 1961388,
-    "observed": 292,
-    "multisite": 111,
+    "observed": 287,
+    "multisite": 115,
     "signals": {
-      "unseen": 1961096,
-      "single": 154,
-      "conflict": 23,
-      "near_outside": 20,
+      "unseen": 1961101,
+      "single": 141,
+      "conflict": 27,
+      "near_outside": 22,
       "compatible": 1,
-      "uncertain": 53,
-      "outside": 12,
-      "outside_3": 24,
+      "outside_3": 25,
+      "uncertain": 58,
+      "outside": 8,
       "crowded": 5
     },
     "reasons": {
       "insufficient_evidence": 1237524,
-      "incompatible_measurements": 28,
-      "outside_evidence": 2575,
+      "incompatible_measurements": 32,
+      "outside_evidence": 2573,
       "no_route": 665424,
       "unanimous_registered_routed": 55813,
-      "three_distant_sites": 22,
+      "three_distant_sites": 20,
       "measured_outside": 2
     },
-    "cn_registered_100_peers": 1262541,
-    "pending_observed": 93,
-    "pending_multisite": 41,
-    "removed": 24,
+    "cn_registered_100_peers": 1261517,
+    "pending_observed": 91,
+    "pending_multisite": 42,
+    "removed": 22,
     "added": 55813,
-    "addresses": 285736822,
-    "cidrs": 4445
+    "addresses": 285736824,
+    "cidrs": 4439
   },
   "ipv6": {
     "source": "reviewed/ipv6.txt",
     "addresses": "2032751966724919922884715659395066",
     "cidrs": 1712
   },
-  "total_rules": 6157,
+  "total_rules": 6151,
   "sha256": {
-    "ipv4.txt": "5b8638e0b0a39d98544b5b0d6d7ecc37714ed35449bc1b887bd15fbacaaa9516",
+    "ipv4.txt": "cb3a864cacfa494b7aa7588d45d3bcbf4b5ec73cc40e2bd5da81ac9750d93084",
     "ipv6.txt": "75f05fc8cac589234bfaae108e935c3d35e1216cbcd5606d3b3b6c07ef1aa7b9",
-    "CN.list": "0ade2b944422c2dbe520f83062f17f1d973661bd025dc02ffc0f96928d418d96",
-    "removed.txt": "5950c0b57aee95efd96094ef2d53a7f12db69945a68dc0d5050d23bb0e56a7f6",
+    "CN.list": "072be0b27e0014e9401485355fee4427dc6fe47e1baf84e0d4f2826b8af11b0c",
+    "removed.txt": "ab9bc5bb9cf7808cbfe6e0ff3fcd454c935745f109899f1fa8e387faac0f4e4e",
     "added.txt": "2e67089fb3958664ffe35fcbe1f12c4d2c610563cd8c7fa7efc646ef78c82efb",
-    "audit.tsv": "e29adefd0c6ef6e8454803dfc295c86d17367ba34bf28bf56ec5bd21b2997882",
-    "observations.tsv": "8584c279f88a35af01b5062e466e90a57f5b79d066d50379060b82c87d0ae4c5",
-    "recheck.tsv": "7e697347b552b4d07f75f73476be5c906fc90c1424cb046c2ba9c007597e82d4"
+    "audit.tsv": "6cee52fd9d1c2bae478356571b72a8d76181743c396f134eff2d57ece9d2d8bb",
+    "observations.tsv": "6afad9d03e40ec0f50be104f9002308ddab3403964d421c64c373a4aadabf239",
+    "recheck.tsv": "b214e5d1d8272202c903e8cd1d24e2195d7a85b16bf4555ce313e80c10299d43"
   },
   "priority": {
     "baseline": "9174c6a",
@@ -128,6 +128,6 @@
         "geofeed": 0
       }
     },
-    "feed_generated_at": "2026-12-21T10:54:15+00:00"
+    "feed_generated_at": "2026-12-22T10:32:30+00:00"
   }
 }

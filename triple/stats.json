@@ -8,12 +8,12 @@
   "geolite2_date": "2026-12-18",
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "169f7c8c97d65dd1ed610709449cfe48946c4987b84dfe749cd0a35650108577"
+    "iplocate.zip": "d72de51ff4ca33028486e3693d0d0c7f320b279b75f125ce2d840f8d71a20711"
   },
   "geolite2_sha256": "de67280f64400fb01000c536aa32a0df09c97430b8e3bd13a7611c0d0bbb5fbd",
   "verified_sha256": {
     "ipv4.txt": "ec1953f9de3386cbf33cab403d6ee51a473f655fa35903f081ee58f5ecdb3458",
-    "ipv6.txt": "79db7479061eff6076fa402469fc22ddaa4ae3f773354edc572775e4447397ea"
+    "ipv6.txt": "8b6ffe505a2b24447d082488bebcd483e3f4a9c3f8b1394da990b19b049fe4c1"
   },
   "sha256": {
     "ipv4.txt": "64a6522be4f525655c8bf8e0d9d944aea55ecb44ec9518043fb7a483e7202df6",
@@ -22,30 +22,30 @@
   },
   "ipv4": {
     "input_cidrs": 4185,
-    "disputed_cidrs": 471,
-    "retained_cn_cidrs": 366,
+    "disputed_cidrs": 472,
+    "retained_cn_cidrs": 367,
     "retained_unknown_cidrs": 0,
     "excluded_cidrs": 126,
     "cidrs": 4122,
     "input_addresses": 285756814,
-    "disputed_addresses": 854221,
-    "retained_cn": 779530,
+    "disputed_addresses": 854222,
+    "retained_cn": 779531,
     "retained_unknown": 0,
     "excluded_addresses": 74691,
     "addresses": 285682123
   },
   "ipv6": {
-    "input_cidrs": 1592,
-    "disputed_cidrs": 429,
+    "input_cidrs": 1591,
+    "disputed_cidrs": 428,
     "retained_cn_cidrs": 206,
     "retained_unknown_cidrs": 13,
-    "excluded_cidrs": 210,
+    "excluded_cidrs": 209,
     "cidrs": 1712,
-    "input_addresses": "2032913919263455670555623416660002",
-    "disputed_addresses": "248705060092106687428027220008",
+    "input_addresses": "2032913919263455670555623416660001",
+    "disputed_addresses": "248705060092106687428027220007",
     "retained_cn": "86404350920310003317954576384",
     "retained_unknown": "348170636049013202315378688",
-    "excluded_addresses": "161952538535747670907757264936",
+    "excluded_addresses": "161952538535747670907757264935",
     "addresses": "2032751966724919922884715659395066"
   },
   "total_rules": 5834
