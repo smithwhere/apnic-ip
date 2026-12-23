@@ -2,16 +2,16 @@
   "dbip_month": "2026-12",
   "ipv4": {
     "cidrs": 4036,
-    "addresses": 285065343,
+    "addresses": 285071999,
     "outside_apnic_cn": 2733440
   },
   "ipv6": {
-    "cidrs": 1207
+    "cidrs": 1190
   },
-  "total_rules": 5243,
+  "total_rules": 5226,
   "sha256": {
-    "ipv4.txt": "4e430e104bdc77ee92aa33a799f42d05922e431bdccf108461db2263cc31d0b4",
-    "ipv6.txt": "56de44fccf0b554f67618aa279542e0d75a32e2064bdb7d44e88ea67c2173b5c",
-    "CN.list": "7b3836f84787b27a6f4d6f3276056ba1342b98dd1f11dda8e1cbb823233ffbb4"
+    "ipv4.txt": "dd54f0fc31f2f6ab4c4f8a0db73d762ccac3f8ba3a972f4deb1c89b2cd2fb0d6",
+    "ipv6.txt": "a582e5909b48ac45ca84471d2a2f0915303aae8d752fa82be467a76f6c302b3c",
+    "CN.list": "3d263c926e54b41e57c0c0cb40db396e5e6d177c8671c8cae25249440c011ac1"
   }
 }
