@@ -6,28 +6,28 @@
   ],
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "30644c66997e9e03decdf99fca5e1dfffba90e846646174a36a3c1685d70eefc"
+    "iplocate.zip": "da64ff33447f1a255483b2c40b1159f2402f3a020fa496a4da38b994d4b76d84"
   },
   "precise_sha256": {
-    "ipv4.txt": "dd12079eeaf473a041bb4e34c87bc15c1d651a06b3eb11d06ff0fce5941df10f",
+    "ipv4.txt": "481a6043e043aa84a15b5907bb9b64bfa7cabd36c8578164da2795bc432bc54e",
     "ipv6.txt": "c07b8efcea43c7dcadbbf77d3194138922373db5101c41fa064538de970d30b2"
   },
   "sha256": {
-    "ipv4.txt": "eff445fb63fae0780360545cb974d94b7d823223f424aa7e0aca6d3395a31d41",
+    "ipv4.txt": "da27218d4e2e476cfc4c2c31b48a68b9465abb1fc102fa950fe4bf464a3ee201",
     "ipv6.txt": "985d55dc40304ebbecb02789f20c5de4ed48f03a32d2b4474d1b5c19d24847f4",
-    "CN.list": "bb973e421ad236105c52cd3f836424358463ad53bbd6f9085895daaa2b490d39"
+    "CN.list": "92e7352250e4e5a833e13f6bc952f6c7c6990daf8281fecf0ae684a259012eaf"
   },
   "ipv4": {
-    "input_cidrs": 4323,
+    "input_cidrs": 4324,
     "excluded_cidrs": 27,
-    "cidrs": 4313,
-    "disputed_sha256": "4732814708c314a33b431e9713bce58d29465791295865c54ed2ad6bccf4a6da",
-    "input_addresses": 285649038,
+    "cidrs": 4314,
+    "disputed_sha256": "f4ead900461c1d8ebde8b0354b370dd59dd64a53e5cacb1f4a2b2104558eb54b",
+    "input_addresses": 285714574,
     "excluded_addresses": 16384,
-    "retained_both_cn": 284563903,
-    "retained_disputed": 1068751,
+    "retained_both_cn": 284630462,
+    "retained_disputed": 1067728,
     "retained_uncertain": 0,
-    "addresses": 285632654
+    "addresses": 285698190
   },
   "ipv6": {
     "input_cidrs": 1560,
@@ -41,5 +41,5 @@
     "retained_uncertain": "0",
     "addresses": "2029981813550152921633245376806948"
   },
-  "total_rules": 5906
+  "total_rules": 5907
 }
