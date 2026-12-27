@@ -6,30 +6,30 @@
   ],
   "sha256": {
     "ipv4.txt": "fe6de8fe58a6d0a2f6a4cc98ba14ad4c48458140f44643bad325dd99aa98cd16",
-    "ipv6.txt": "bf69d22177b3ac96ba29af087a9502c9a08becc1042ef182ec9dab3c72b95ed6",
-    "CN.list": "d4d9dfd073274b234e0ac5f7db790e9d3214b2555e0e41f7d525a84465662177"
+    "ipv6.txt": "2d8978e4cac321e74567fefcd2ddb3ee800ea283b3fd44322a95f3aed638da1e",
+    "CN.list": "ddbbb952753f71623958b767697a86fafa2bf832356ecb79a8e11823c2662194"
   },
   "ipv4": {
     "cidrs": 4323,
-    "baseline_addresses": 285200767,
+    "baseline_addresses": 285201279,
     "enhanced_addresses": 286509824,
-    "candidate_addresses": 1309057,
+    "candidate_addresses": 1308545,
     "excluded_addresses": 794482,
-    "retained_extra_addresses": 514575,
-    "retained_with_cn": 514575,
+    "retained_extra_addresses": 514063,
+    "retained_with_cn": 514063,
     "retained_uncertain": 0,
     "addresses": 285715342
   },
   "ipv6": {
-    "cidrs": 1561,
-    "baseline_addresses": "2028573418592338524261656851120128",
-    "enhanced_addresses": "2039719252839522312464103056080896",
-    "candidate_addresses": "11145834247183788202446204960768",
-    "excluded_addresses": "9732486320249536206981488967643",
-    "retained_extra_addresses": "1413347926934251995464715993125",
-    "retained_with_cn": "1413347926934251995464715993125",
+    "cidrs": 1562,
+    "baseline_addresses": "2028414963476235815201098937925632",
+    "enhanced_addresses": "2039719277018038704756686550204416",
+    "candidate_addresses": "11304313541802889555587612278784",
+    "excluded_addresses": "9732509289840108884935808384987",
+    "retained_extra_addresses": "1571804251962780670651803893797",
+    "retained_with_cn": "1571804251962780670651803893797",
     "retained_uncertain": "0",
-    "addresses": "2029986766519272776257121567113253"
+    "addresses": "2029986767728198595871750741819429"
   },
-  "total_rules": 5884
+  "total_rules": 5885
 }

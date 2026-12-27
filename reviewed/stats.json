@@ -1,6 +1,6 @@
 {
   "triple_sha256": {
-    "ipv4.txt": "d2b6faf2063e6fda140af4a1b996610976a44c3e90cd0fc6c9b64a2c74b2fe6c",
+    "ipv4.txt": "5546a6af351613bdc1800eb843a8ce394cacedb508c090bf6d7c2145c2ffb83f",
     "ipv6.txt": "72af890f0187df075f71e4728b9f4b74b4748efad68264707691ed7d76dccc7c"
   },
   "geoip": [
@@ -12,22 +12,22 @@
   ],
   "dbip_month": "2026-12",
   "database_dates": {
-    "ipinfo": "2026-12-25",
+    "ipinfo": "2026-12-26",
     "geolite2": "2026-12-25"
   },
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "2a10112a7b65f88d00b59dbd6937fe5c920009995aa145ecd0c1cba83a9de5aa"
+    "iplocate.zip": "ffeb9f3d9c3bae9acdfdcbb20d50fc2ded6eec41ce57cde7b5d7493425deab06"
   },
   "geolite2_sha256": "8e92a4612cad88145f12df6ead327e91244b1ce36fcf041f82f464ff4ead6e10",
   "candidate_sha256": {
-    "suspected_outside": "f2735713884d83f87bf870923935fdc643198ecd7bbf721a295726f76799afc1",
+    "suspected_outside": "cbe5a4f38cda20251d16e71fb285a699c834bf54284226c13d31e798592ec60a",
     "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"
   },
   "ipv4": {
-    "input_addresses": 285410251,
-    "suspected_outside": 25504,
-    "removed": 2962,
+    "input_addresses": 285409995,
+    "suspected_outside": 25248,
+    "removed": 2706,
     "kept": 22542,
     "missing": 1630,
     "added": 1614,
@@ -36,7 +36,7 @@
     "cidrs": 4190,
     "reasons": {
       "no_third_match": 5816,
-      "same_non_cn_region": 2962,
+      "same_non_cn_region": 2706,
       "external_disagreement": 16726,
       "operator_and_cn_majority": 1614,
       "insufficient_cn": 16
@@ -52,8 +52,8 @@
     "ipv4.txt": "86a3028df3d86fc3613d621e0d291fdb082a6730351137061a385900d5208931",
     "ipv6.txt": "72af890f0187df075f71e4728b9f4b74b4748efad68264707691ed7d76dccc7c",
     "CN.list": "c26383d1601646a4f565a5e022145aa501d388de3b650f51def08f63065f907e",
-    "removed.txt": "cb2ab2598b36b63fb3ffb6c0354789ca0430b0e95fc1d20dd3282166059f933f",
+    "removed.txt": "7c89594d753a495ad094fc157dfa264bb114837f0a2b9edf8ac671b440a8c798",
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
-    "audit.tsv": "6d2ee3269d3702cf1780f4667b1df5f66e42664bd7b86cbdfed3866d8eecc3b7"
+    "audit.tsv": "c2ab043082236583018aff45cc706fd7e1076c7fe08ffa4359e7fa31181315bf"
   }
 }
