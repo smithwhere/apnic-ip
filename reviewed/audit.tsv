@@ -114,7 +114,6 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 103.149.181.2/32	1	remove	same_non_cn_region	2	3
 103.149.181.11/32	1	remove	same_non_cn_region	2	3
 103.149.181.12/32	1	remove	same_non_cn_region	2	3
-103.149.181.18/32	1	remove	same_non_cn_region	2	3
 103.149.181.27/32	1	remove	same_non_cn_region	2	3
 103.149.181.28/32	1	remove	same_non_cn_region	2	3
 103.149.181.36/32	1	remove	same_non_cn_region	2	3
@@ -127,9 +126,8 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 103.149.181.65/32	1	keep	external_disagreement	2	3
 103.149.181.78/31	2	keep	external_disagreement	2	3
 103.149.181.80/30	4	keep	external_disagreement	2	3
+103.149.181.91/32	1	remove	same_non_cn_region	2	3
 103.149.181.170/32	1	keep	external_disagreement	2	3
-103.149.181.243/32	1	remove	same_non_cn_region	2	3
-103.149.181.244/32	1	remove	same_non_cn_region	2	3
 103.203.56.0/24	256	keep	no_third_match	3	2
 103.203.57.0/24	256	keep	external_disagreement	3	2
 103.203.58.0/23	512	keep	external_disagreement	3	2
@@ -144,7 +142,8 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 116.251.84.48/30	4	keep	external_disagreement	3	2
 116.251.84.52/31	2	keep	external_disagreement	3	2
 116.251.84.96/29	8	keep	external_disagreement	3	2
-116.251.84.112/29	8	keep	external_disagreement	3	2
+116.251.84.112/30	4	keep	external_disagreement	3	2
+116.251.84.116/31	2	keep	external_disagreement	3	2
 116.251.85.1/32	1	keep	external_disagreement	3	2
 116.251.85.2/32	1	keep	external_disagreement	3	2
 116.251.85.5/32	1	keep	external_disagreement	3	2
@@ -165,8 +164,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 116.251.86.0/24	256	keep	no_third_match	3	2
 116.251.87.0/24	256	keep	external_disagreement	3	2
 116.251.96.0/24	256	keep	no_third_match	3	2
-116.251.100.4/30	4	keep	external_disagreement	3	2
-116.251.100.8/29	8	keep	external_disagreement	3	2
+116.251.100.12/30	4	keep	external_disagreement	3	2
 116.251.100.16/30	4	keep	external_disagreement	3	2
 116.251.100.20/31	2	keep	external_disagreement	3	2
 116.251.100.26/31	2	keep	external_disagreement	3	2
@@ -178,12 +176,13 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 116.251.100.64/30	4	keep	external_disagreement	3	2
 116.251.100.76/31	2	keep	external_disagreement	3	2
 116.251.100.80/30	4	keep	external_disagreement	3	2
+116.251.100.84/30	4	keep	no_third_match	3	2
 116.251.100.88/31	2	keep	external_disagreement	3	2
+116.251.100.96/30	4	keep	no_third_match	3	2
 116.251.100.102/31	2	keep	no_third_match	3	2
 116.251.100.106/31	2	keep	external_disagreement	3	2
 116.251.100.110/31	2	keep	no_third_match	3	2
 116.251.100.112/31	2	keep	no_third_match	3	2
-116.251.100.120/30	4	keep	external_disagreement	3	2
 116.251.100.126/31	2	keep	external_disagreement	3	2
 116.251.100.130/31	2	keep	external_disagreement	3	2
 116.251.100.132/31	2	keep	no_third_match	3	2
@@ -192,8 +191,8 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 116.251.100.140/30	4	keep	no_third_match	3	2
 116.251.100.146/31	2	keep	no_third_match	3	2
 116.251.100.148/30	4	keep	external_disagreement	3	2
-116.251.100.153/32	1	keep	external_disagreement	3	2
-116.251.100.155/32	1	keep	external_disagreement	3	2
+116.251.100.152/30	4	keep	external_disagreement	3	2
+116.251.100.156/32	1	keep	external_disagreement	3	2
 116.251.100.157/32	1	keep	no_third_match	3	2
 116.251.100.158/32	1	keep	no_third_match	3	2
 116.251.100.159/32	1	keep	external_disagreement	3	2
@@ -299,7 +298,6 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 193.119.29.0/24	256	keep	external_disagreement	3	2
 198.41.130.16/28	16	defer	insufficient_cn	0	5
 202.46.39.0/24	256	keep	no_third_match	3	2
-202.95.11.215/32	1	keep	no_third_match	2	3
 202.95.15.6/32	1	keep	no_third_match	2	3
 202.95.16.96/32	1	keep	no_third_match	2	3
 202.97.18.58/32	1	keep	no_third_match	3	2
@@ -374,6 +372,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 219.158.98.34/32	1	keep	no_third_match	3	2
 219.158.98.38/32	1	keep	no_third_match	3	2
 219.158.98.134/32	1	keep	no_third_match	3	2
+219.158.116.234/32	1	keep	no_third_match	3	2
 219.158.116.238/32	1	keep	no_third_match	3	2
 219.158.116.242/32	1	keep	no_third_match	3	2
 223.120.128.3/32	1	keep	external_disagreement	3	2
@@ -416,14 +415,13 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.131.10/32	1	keep	external_disagreement	3	2
 223.120.131.13/32	1	keep	external_disagreement	3	2
 223.120.131.14/32	1	keep	external_disagreement	3	2
-223.120.131.17/32	1	keep	external_disagreement	3	2
-223.120.131.18/32	1	keep	external_disagreement	3	2
-223.120.131.20/30	4	keep	external_disagreement	3	2
+223.120.131.16/29	8	keep	external_disagreement	3	2
 223.120.131.25/32	1	keep	no_third_match	3	2
 223.120.131.28/30	4	keep	external_disagreement	3	2
 223.120.131.32/30	4	keep	external_disagreement	3	2
 223.120.134.1/32	1	keep	no_third_match	3	2
 223.120.134.2/32	1	keep	no_third_match	3	2
+223.120.134.9/32	1	keep	no_third_match	3	2
 223.120.134.10/32	1	keep	no_third_match	3	2
 223.120.134.14/32	1	keep	no_third_match	3	2
 223.120.134.22/32	1	keep	no_third_match	3	2
@@ -438,6 +436,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.134.61/32	1	keep	no_third_match	3	2
 223.120.134.62/32	1	keep	no_third_match	3	2
 223.120.134.66/32	1	keep	no_third_match	3	2
+223.120.134.81/32	1	keep	no_third_match	3	2
 223.120.134.90/32	1	keep	no_third_match	3	2
 223.120.135.1/32	1	keep	no_third_match	3	2
 223.120.135.10/32	1	keep	no_third_match	3	2
@@ -453,7 +452,6 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.135.62/32	1	keep	no_third_match	3	2
 223.120.135.73/32	1	keep	no_third_match	3	2
 223.120.135.74/32	1	keep	no_third_match	3	2
-223.120.135.82/32	1	keep	no_third_match	3	2
 223.120.135.86/32	1	keep	no_third_match	3	2
 223.120.136.0/28	16	keep	external_disagreement	3	2
 223.120.136.16/29	8	keep	external_disagreement	3	2
@@ -468,7 +466,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.138.5/32	1	keep	external_disagreement	3	2
 223.120.138.9/32	1	keep	external_disagreement	3	2
 223.120.138.12/30	4	keep	external_disagreement	3	2
-223.120.138.16/31	2	keep	external_disagreement	3	2
+223.120.138.17/32	1	keep	external_disagreement	3	2
 223.120.138.18/32	1	keep	external_disagreement	3	2
 223.120.138.20/30	4	keep	external_disagreement	3	2
 223.120.138.25/32	1	keep	external_disagreement	3	2
@@ -503,8 +501,8 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.140.26/32	1	keep	external_disagreement	3	2
 223.120.140.29/32	1	keep	external_disagreement	3	2
 223.120.140.30/32	1	keep	external_disagreement	3	2
-223.120.140.34/32	1	keep	no_third_match	3	2
 223.120.140.38/32	1	keep	no_third_match	3	2
+223.120.140.42/32	1	keep	no_third_match	3	2
 223.120.140.50/32	1	keep	external_disagreement	3	2
 223.120.140.54/32	1	keep	external_disagreement	3	2
 223.120.140.58/32	1	keep	external_disagreement	3	2
@@ -551,6 +549,7 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.161.6/32	1	keep	external_disagreement	3	2
 223.120.161.9/32	1	keep	external_disagreement	3	2
 223.120.161.10/32	1	keep	external_disagreement	3	2
+223.120.166.2/32	1	keep	no_third_match	3	2
 223.120.168.1/32	1	keep	external_disagreement	3	2
 223.120.168.2/31	2	keep	external_disagreement	3	2
 223.120.168.4/30	4	keep	external_disagreement	3	2
@@ -583,7 +582,8 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.177.1/32	1	keep	external_disagreement	3	2
 223.120.177.2/32	1	keep	external_disagreement	3	2
 223.120.177.4/30	4	keep	external_disagreement	3	2
-223.120.177.8/29	8	keep	external_disagreement	3	2
+223.120.177.8/30	4	keep	external_disagreement	3	2
+223.120.177.14/32	1	keep	external_disagreement	3	2
 223.120.180.5/32	1	keep	external_disagreement	3	2
 223.120.180.6/32	1	keep	external_disagreement	3	2
 223.120.180.10/32	1	keep	external_disagreement	3	2
@@ -593,7 +593,6 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.180.26/32	1	keep	external_disagreement	3	2
 223.120.180.30/32	1	keep	external_disagreement	3	2
 223.120.180.41/32	1	keep	external_disagreement	3	2
-223.120.181.1/32	1	keep	external_disagreement	3	2
 223.120.181.2/32	1	keep	external_disagreement	3	2
 223.120.181.10/32	1	keep	external_disagreement	3	2
 223.120.181.14/32	1	keep	external_disagreement	3	2
@@ -601,7 +600,6 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.181.22/32	1	keep	external_disagreement	3	2
 223.120.181.26/32	1	keep	external_disagreement	3	2
 223.120.181.30/32	1	keep	external_disagreement	3	2
-223.120.181.42/32	1	keep	external_disagreement	3	2
 223.120.184.0/24	256	keep	external_disagreement	3	2
 223.120.188.0/24	256	keep	external_disagreement	3	2
 223.120.190.0/24	256	keep	external_disagreement	3	2
@@ -609,11 +607,13 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.194.0/25	128	keep	external_disagreement	3	2
 223.120.194.128/29	8	keep	external_disagreement	3	2
 223.120.196.0/26	64	keep	external_disagreement	3	2
-223.120.197.0/27	32	keep	external_disagreement	3	2
+223.120.197.0/29	8	keep	external_disagreement	3	2
+223.120.197.8/30	4	keep	external_disagreement	3	2
+223.120.197.16/28	16	keep	external_disagreement	3	2
 223.120.197.32/30	4	keep	external_disagreement	3	2
 223.120.200.0/24	256	keep	external_disagreement	3	2
 223.120.201.0/30	4	keep	external_disagreement	3	2
-223.120.201.16/30	4	keep	external_disagreement	3	2
+223.120.201.17/32	1	keep	external_disagreement	3	2
 223.120.201.32/27	32	keep	external_disagreement	3	2
 223.120.201.64/29	8	keep	external_disagreement	3	2
 223.120.201.72/30	4	keep	external_disagreement	3	2
@@ -622,7 +622,6 @@ cidr	addresses	decision	reason	cn_votes	non_cn_votes
 223.120.202.0/23	512	keep	external_disagreement	3	2
 223.120.206.2/32	1	keep	external_disagreement	3	2
 223.120.206.6/32	1	keep	external_disagreement	3	2
-223.120.207.2/32	1	keep	external_disagreement	3	2
 223.120.210.0/24	256	keep	external_disagreement	3	2
 223.120.214.0/24	256	keep	external_disagreement	3	2
-223.120.219.0/27	32	keep	external_disagreement	3	2
+223.120.219.16/29	8	keep	external_disagreement	3	2
