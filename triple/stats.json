@@ -8,31 +8,31 @@
   "geolite2_date": "2026-12-25",
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "ffeb9f3d9c3bae9acdfdcbb20d50fc2ded6eec41ce57cde7b5d7493425deab06"
+    "iplocate.zip": "56669429d7adc6ce305da08909a1ce2f5247658d648e2298c1e576971be64229"
   },
   "geolite2_sha256": "8e92a4612cad88145f12df6ead327e91244b1ce36fcf041f82f464ff4ead6e10",
   "verified_sha256": {
-    "ipv4.txt": "1b7d3e88fe88ff29c07f78542f6c848555919261b399750efa727ec71421829d",
+    "ipv4.txt": "f897290a0f7da581f31afacad2fb24d45119985cdb86cfb6601f6b0935023f88",
     "ipv6.txt": "977066ec8f6f21e2224ff1280d37273d5f977fd41e1da44c5619edf04b447f05"
   },
   "sha256": {
-    "ipv4.txt": "5546a6af351613bdc1800eb843a8ce394cacedb508c090bf6d7c2145c2ffb83f",
+    "ipv4.txt": "517c8031bb9c0019a06c3406f91179133ef3d1994de3f1935e5bf6444b6cea9f",
     "ipv6.txt": "72af890f0187df075f71e4728b9f4b74b4748efad68264707691ed7d76dccc7c",
-    "CN.list": "9f0903ac3141aa2dd8dd9c2b544bc6acd9ba883b26ca1a8f5f264eabf32a1929"
+    "CN.list": "1eaab0fff134ea603286f905fbcdee3b8b3ca37a9e2e65f16d2bbbb873e277cd"
   },
   "ipv4": {
-    "input_cidrs": 4315,
+    "input_cidrs": 4312,
     "disputed_cidrs": 623,
     "retained_cn_cidrs": 372,
     "retained_unknown_cidrs": 0,
     "excluded_cidrs": 272,
-    "cidrs": 4106,
-    "input_addresses": 285697678,
+    "cidrs": 4103,
+    "input_addresses": 285699726,
     "disputed_addresses": 1067219,
     "retained_cn": 779536,
     "retained_unknown": 0,
     "excluded_addresses": 287683,
-    "addresses": 285409995
+    "addresses": 285412043
   },
   "ipv6": {
     "input_cidrs": 1595,
@@ -48,5 +48,5 @@
     "excluded_addresses": "161319061406269605220211228715",
     "addresses": "2029820495697672471642654340284410"
   },
-  "total_rules": 5829
+  "total_rules": 5826
 }

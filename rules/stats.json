@@ -6,12 +6,12 @@
     "outside_apnic_cn": 2733440
   },
   "ipv6": {
-    "cidrs": 1218
+    "cidrs": 1186
   },
-  "total_rules": 5252,
+  "total_rules": 5220,
   "sha256": {
     "ipv4.txt": "98dbfdc47069af25d0fb48b3ca769d5f64f03dd7fa63ba82292318e9ce0d2254",
-    "ipv6.txt": "caf6158a62adc3a2c79e96a6b625484a9204cffc4b49dd6f81f7142e11fdb129",
-    "CN.list": "5f7e386ce563dcf62ab62bfae0d10ed0d7b664eea7f5b4b8dd52f0e782bed138"
+    "ipv6.txt": "891687f9ee8a9d501470785e6238fcbf4f9e447b3cb3c5f323ad3de988b3f833",
+    "CN.list": "4bd1dca827d24c6f5976ea9f9201b91b0146b03ad4b374029f575fb6be60e66b"
   }
 }

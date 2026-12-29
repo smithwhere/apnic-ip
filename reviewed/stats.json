@@ -1,6 +1,6 @@
 {
   "triple_sha256": {
-    "ipv4.txt": "5546a6af351613bdc1800eb843a8ce394cacedb508c090bf6d7c2145c2ffb83f",
+    "ipv4.txt": "517c8031bb9c0019a06c3406f91179133ef3d1994de3f1935e5bf6444b6cea9f",
     "ipv6.txt": "72af890f0187df075f71e4728b9f4b74b4748efad68264707691ed7d76dccc7c"
   },
   "geoip": [
@@ -12,12 +12,12 @@
   ],
   "dbip_month": "2026-12",
   "database_dates": {
-    "ipinfo": "2026-12-26",
+    "ipinfo": "2026-12-27",
     "geolite2": "2026-12-25"
   },
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "ffeb9f3d9c3bae9acdfdcbb20d50fc2ded6eec41ce57cde7b5d7493425deab06"
+    "iplocate.zip": "56669429d7adc6ce305da08909a1ce2f5247658d648e2298c1e576971be64229"
   },
   "geolite2_sha256": "8e92a4612cad88145f12df6ead327e91244b1ce36fcf041f82f464ff4ead6e10",
   "candidate_sha256": {
@@ -25,15 +25,15 @@
     "missing": "ef34f2b0a4431ccb87d1dc72b38946fc50755a0666e8166e40b8ee195be6998e"
   },
   "ipv4": {
-    "input_addresses": 285409995,
+    "input_addresses": 285412043,
     "suspected_outside": 25248,
     "removed": 2706,
     "kept": 22542,
     "missing": 1630,
     "added": 1614,
     "deferred": 16,
-    "addresses": 285408903,
-    "cidrs": 4190,
+    "addresses": 285410951,
+    "cidrs": 4187,
     "reasons": {
       "no_third_match": 5816,
       "same_non_cn_region": 2706,
@@ -47,11 +47,11 @@
     "addresses": "2029820495697672471642654340284410",
     "cidrs": 1723
   },
-  "total_rules": 5913,
+  "total_rules": 5910,
   "sha256": {
-    "ipv4.txt": "86a3028df3d86fc3613d621e0d291fdb082a6730351137061a385900d5208931",
+    "ipv4.txt": "6c36fd2f6b76a12e32201796ad7908533cebbdf88464900db14d544ddde96610",
     "ipv6.txt": "72af890f0187df075f71e4728b9f4b74b4748efad68264707691ed7d76dccc7c",
-    "CN.list": "c26383d1601646a4f565a5e022145aa501d388de3b650f51def08f63065f907e",
+    "CN.list": "9d3668e107157b7d449825b78a989364353541aaaac72814b18ffedc84aad719",
     "removed.txt": "7c89594d753a495ad094fc157dfa264bb114837f0a2b9edf8ac671b440a8c798",
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
     "audit.tsv": "c2ab043082236583018aff45cc706fd7e1076c7fe08ffa4359e7fa31181315bf"
