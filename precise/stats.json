@@ -5,31 +5,31 @@
     "IPLocate IP to Country"
   ],
   "sha256": {
-    "ipv4.txt": "7bc0d82f4014797c5de4a6fa7b366dd314763421deed5fb11e751aa7973cfe1c",
-    "ipv6.txt": "968fd248ffffe17303b25386b3adfdbd5273e9a12ff3e271c2d66306ca343a28",
-    "CN.list": "3f6e13539f4fb828f1284643adb69a699fde05d7320ed0cb8ebd4b4e7b16797f"
+    "ipv4.txt": "975a0c42230e95c3172120f78aeeee66315310578f4c749889d0db7f3d368013",
+    "ipv6.txt": "e8dc8ac8c52235373fd719a0204ab26a0de671ef2ed0106ced13d206fc60921a",
+    "CN.list": "d59e2794e4eebc19424abb5007fa6d45e7dd7881927d8ab0deb161875fa3b84d"
   },
   "ipv4": {
-    "cidrs": 4319,
-    "baseline_addresses": 285203327,
+    "cidrs": 4320,
+    "baseline_addresses": 285199743,
     "enhanced_addresses": 286511872,
-    "candidate_addresses": 1308545,
-    "excluded_addresses": 794483,
-    "retained_extra_addresses": 514062,
-    "retained_with_cn": 514062,
+    "candidate_addresses": 1312129,
+    "excluded_addresses": 794482,
+    "retained_extra_addresses": 517647,
+    "retained_with_cn": 517647,
     "retained_uncertain": 0,
-    "addresses": 285717389
+    "addresses": 285717390
   },
   "ipv6": {
-    "cidrs": 1561,
-    "baseline_addresses": "2028731877335218692166102288433152",
-    "enhanced_addresses": "2039724523756095832247304775008256",
-    "candidate_addresses": "10992646420877140081202486575104",
-    "excluded_addresses": "9737769326081252136474954956765",
-    "retained_extra_addresses": "1254877094795887944727531618339",
-    "retained_with_cn": "1254877094795887944727531618339",
+    "cidrs": 1578,
+    "baseline_addresses": "2028732495096312515241610563289088",
+    "enhanced_addresses": "2039688588436107787395086633926656",
+    "candidate_addresses": "10956093339795272153476070637568",
+    "excluded_addresses": "9701200528963729218569267838941",
+    "retained_extra_addresses": "1254892810831542934906802798627",
+    "retained_with_cn": "1254892810831542934906802798627",
     "retained_uncertain": "0",
-    "addresses": "2029986754430014580110829820051491"
+    "addresses": "2029987387907144058176517366087715"
   },
-  "total_rules": 5880
+  "total_rules": 5898
 }

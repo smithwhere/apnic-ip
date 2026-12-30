@@ -1,7 +1,7 @@
 {
   "triple_sha256": {
     "ipv4.txt": "6c840a8001b5fa6f4e44dc506df2e579d91f3414b5c98e1eecda698fbb781cec",
-    "ipv6.txt": "60f7bb67f48970e53ae3cb0ed53e7eeb020f4fd6e5fb435476e76acdecd206b1"
+    "ipv6.txt": "5647eb44cd1dbc5dfc964a2d5533b80b63d0c9e428870ed43e863974ccc825d9"
   },
   "geoip": [
     "IPinfo Lite",
@@ -12,12 +12,12 @@
   ],
   "dbip_month": "2026-12",
   "database_dates": {
-    "ipinfo": "2026-12-28",
+    "ipinfo": "2026-12-29",
     "geolite2": "2026-12-25"
   },
   "database_sha256": {
     "dbip.csv.gz": "903c1c7f052b5a42683c5b81190b4017a1f6356de6950fe7ef6218960684792d",
-    "iplocate.zip": "fe757bac848476b12b93b62aee72d20078c7a4d51798db9e3dd01be91a6ad7a2"
+    "iplocate.zip": "2645cc74bc141689b673d229b01c2dffcb910e753c96ca321b452f7a6f74fed7"
   },
   "geolite2_sha256": "8e92a4612cad88145f12df6ead327e91244b1ce36fcf041f82f464ff4ead6e10",
   "candidate_sha256": {
@@ -44,14 +44,14 @@
   },
   "ipv6": {
     "source": "triple/ipv6.txt",
-    "addresses": "2029820482399488455881733418516474",
-    "cidrs": 1723
+    "addresses": "2029821114667692114332791789846522",
+    "cidrs": 1739
   },
-  "total_rules": 5905,
+  "total_rules": 5921,
   "sha256": {
     "ipv4.txt": "4b837b85e3e9817e6a54f970b16871670e6da7be245c445003f4e8acfbc9e687",
-    "ipv6.txt": "60f7bb67f48970e53ae3cb0ed53e7eeb020f4fd6e5fb435476e76acdecd206b1",
-    "CN.list": "89fed1faf173aabe6e34975018d4ac2e48333484192a50e4f88c4e52f60b41db",
+    "ipv6.txt": "5647eb44cd1dbc5dfc964a2d5533b80b63d0c9e428870ed43e863974ccc825d9",
+    "CN.list": "d16f09a54cead185555a0919ca7e865c3b28ffa8bd97e31b9255a9474b08c218",
     "removed.txt": "a1488a069b0435bf3fac72e64500debec2b55a227e29da5479cfeb20cb395f90",
     "added.txt": "3a24b93e808ab2eec066249bdab8ce152a7b6d58e78791b983bbce13727cd795",
     "audit.tsv": "73b2bd85cb0b9ef0bc9071ef82063c5cca65c76bcf52f789fb27e36206ed4237"
