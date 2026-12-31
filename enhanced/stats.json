@@ -1,16 +1,16 @@
 {
   "dbip_month": "2026-12",
   "sha256": {
-    "ipv4.txt": "e25a6c754e028627c136594d7026813ea82d4e4a0c80705dd5846759acf1cc67",
-    "ipv6.txt": "19ce457b3b65e494ed3236ab29d5e16b5c8b5b95547e9ceb3f60429a5fe3f302",
-    "CN.list": "93bc0f974c1bba94d38ec90f0bc624e8eb9b67373402ece784a34f2b3ca2ad12"
+    "ipv4.txt": "e3a1b8033a3868f95885d7d5ede0b9509e1bfcb7a622516a341eabc927d5af3d",
+    "ipv6.txt": "e2c2bfd6e8b25dfcaa415414c1be45f152eaa7b6e418dda3d20082b15da99c0a",
+    "CN.list": "5ef2a380d50c4495f55868eed0577a8e46d30b0e79e369e220b378914bc70105"
   },
   "ipv4": {
     "baseline_cidrs": 4027,
     "sources": {
       "misakaio": {
-        "input_ranges": 3854,
-        "added_addresses": 539649
+        "input_ranges": 3853,
+        "added_addresses": 539393
       },
       "gaoyifan": {
         "input_ranges": 4102,
@@ -21,25 +21,25 @@
         "added_addresses": 757248
       }
     },
-    "cidrs": 4486,
-    "baseline_addresses": 285199743,
-    "addresses": 286511872,
-    "added_addresses": 1312129
+    "cidrs": 4485,
+    "baseline_addresses": 285200255,
+    "addresses": 286512128,
+    "added_addresses": 1311873
   },
   "ipv6": {
-    "baseline_cidrs": 1202,
+    "baseline_cidrs": 1209,
     "sources": {
       "ChanthMiao": {
-        "input_ranges": 2177
+        "input_ranges": 2193
       },
       "gaoyifan": {
-        "input_ranges": 1305
+        "input_ranges": 1312
       },
       "iptoasn_corroborated": {
         "input_ranges": 1103
       }
     },
-    "cidrs": 2311
+    "cidrs": 2316
   },
-  "total_rules": 6797
+  "total_rules": 6801
 }

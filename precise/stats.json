@@ -5,31 +5,31 @@
     "IPLocate IP to Country"
   ],
   "sha256": {
-    "ipv4.txt": "975a0c42230e95c3172120f78aeeee66315310578f4c749889d0db7f3d368013",
-    "ipv6.txt": "e8dc8ac8c52235373fd719a0204ab26a0de671ef2ed0106ced13d206fc60921a",
-    "CN.list": "d59e2794e4eebc19424abb5007fa6d45e7dd7881927d8ab0deb161875fa3b84d"
+    "ipv4.txt": "68782536f365f04adbf1987efd1699a6f941aa00cfd34be54e26b79c65bb57fa",
+    "ipv6.txt": "dc07e4fd9e9cbc71406f37412051f3f6a32ae3ae2e3d23b00e7a8fe751fc4b0a",
+    "CN.list": "91fefaaaf2feee071d316e018d021365a3e4d35a8c259d0a6d8bdf6e83df6ff1"
   },
   "ipv4": {
     "cidrs": 4320,
-    "baseline_addresses": 285199743,
-    "enhanced_addresses": 286511872,
-    "candidate_addresses": 1312129,
-    "excluded_addresses": 794482,
+    "baseline_addresses": 285200255,
+    "enhanced_addresses": 286512128,
+    "candidate_addresses": 1311873,
+    "excluded_addresses": 794226,
     "retained_extra_addresses": 517647,
     "retained_with_cn": 517647,
     "retained_uncertain": 0,
-    "addresses": 285717390
+    "addresses": 285717902
   },
   "ipv6": {
-    "cidrs": 1578,
-    "baseline_addresses": "2028732495096312515241610563289088",
-    "enhanced_addresses": "2039688588436107787395086633926656",
-    "candidate_addresses": "10956093339795272153476070637568",
-    "excluded_addresses": "9701200528963729218569267838941",
-    "retained_extra_addresses": "1254892810831542934906802798627",
-    "retained_with_cn": "1254892810831542934906802798627",
+    "cidrs": 1577,
+    "baseline_addresses": "2028653265724872431289387844632576",
+    "enhanced_addresses": "2039715256130762666500051477463040",
+    "candidate_addresses": "11061990405890235210663632830464",
+    "excluded_addresses": "9727869432544427938163286081501",
+    "retained_extra_addresses": "1334120973345807272500346748963",
+    "retained_with_cn": "1334120973345807272500346748963",
     "retained_uncertain": "0",
-    "addresses": "2029987387907144058176517366087715"
+    "addresses": "2029987386698218238561888191381539"
   },
-  "total_rules": 5898
+  "total_rules": 5897
 }
